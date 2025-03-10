@@ -24,7 +24,7 @@ t_list  *sort_list(t_list* lst, int (*cmp)(int, int))
 		if ((*cmp)(lst->next, lst->next->data) == 0)
 			{
 				swap = lst->data;
-				lst->data = lest->next->data;
+				lst->data = lst->next->data;
 				lst->next->data = swap;
 				lst = start;
 			}

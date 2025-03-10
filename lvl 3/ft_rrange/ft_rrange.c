@@ -47,7 +47,7 @@ int     *ft_rrange(int start, int end)
     if (!range)
         return (NULL);
     i = 0;
-    if (start <end )
+    if (start < end )
         {
             while (i < size)
             {

@@ -19,7 +19,7 @@ int	main (int argc, char **argv)
 
 	while (j < argc)
 	{
-		int i = 0;
+		i = 0;
 		while (argv[j][i])
 		{
 			if (argv[j][i] >= 'A' && argv[j][i] <= 'Z')
