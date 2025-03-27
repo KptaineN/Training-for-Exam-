@@ -1,0 +1,45 @@
+J'ai un chat et un chien.
+
+Je les ai eus en même temps que le chaton/chiot. C'était humanYearsil y a des années.
+
+Renvoyer leurs âges respectifs maintenant sous la forme [ humanYears, catYears, dogYears]
+
+REMARQUES :
+
+humanYears>= 1
+humanYearssont uniquement des nombres entiers
+
+Années de chat
+15années de chat pour la première année
++9années de chat pour la deuxième année
++4années de chat pour chaque année suivante
+
+Années canines
+15années canines pour la première année
++9années de chien pour la deuxième année
++5années de chien pour chaque année suivante
+
+Références
+http://www.catster.com/cats-101/calculate-cat-age-in-cat-years
+http://www.slate.com/articles/news_and_politics/explainer/2009/05/a_dogs_life.html
+
+*********************************************************************************************
+
+J'ai un chat et un chien que j'ai eu comme chaton/chiot.
+
+J'oublie quand c'était, mais je connais leur âge actuel, à savoir catYearset dogYears.
+
+Trouvez depuis combien de temps je possède chacun de mes animaux de compagnie et revenez sous forme de liste [ ownedCat, ownedDog]
+
+REMARQUES :
+Les résultats sont des nombres entiers tronqués d'années « humaines »
+
+Années de chat
+15années de chat pour la première année
++9années de chat pour la deuxième année
++4années de chat pour chaque année suivante
+
+Années canines
+15années canines pour la première année
++9années de chien pour la deuxième année
++5années de chien pour chaque année suivante
