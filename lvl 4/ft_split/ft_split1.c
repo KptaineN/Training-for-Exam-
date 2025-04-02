@@ -59,7 +59,7 @@ char	**ft_split(char *str)
 		if (*str && !ft_isspace(*str))
 		{
 			// save word to array
-			arr[i] = malloc_word(str);
+			arr[i] = malloc_word(str); //if u use index think to point adress &
 			i++;
 			// move to the next whitespace
 			while (*str && !ft_isspace(*str))
