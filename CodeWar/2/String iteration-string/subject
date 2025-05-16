@@ -1,0 +1,92 @@
+Welcome
+this is the second in the series of the string iterations kata!
+
+Here we go!
+
+We have a string s
+
+Let's say you start with this: "String"
+
+The first thing you do is reverse it: "gnirtS"
+
+Then you will take the string from the 1st position and reverse it again: "gStrin"
+
+Then you will take the string from the 2nd position and reverse it again: "gSnirt"
+
+Then you will take the string from the 3rd position and reverse it again: "gSntri"
+
+Continue this pattern until you have done every single position, and then you will return the string you have created. For this particular string, you would return: "gSntir"
+
+now,
+
+The Task:
+In this kata, we also have a number x
+
+take that reversal function, and apply it to the string x times.
+
+return the result of the string after applying the reversal function to it x times.
+
+example where s = "String" and x = 3:
+
+after 0 iteration  s = "String"
+after 1 iteration  s = "gSntir"
+after 2 iterations s = "rgiStn"
+after 3 iterations s = "nrtgSi"
+
+so you would return "nrtgSi".
+Note
+String lengths may exceed 2 million
+
+x exceeds a billion
+
+be ready to optimize
+
+if this is too hard, go here https://www.codewars.com/kata/string-%3E-n-iterations-%3E-string/java
+
+------------------------------------------------------------
+
+
+Bienvenue
+Voici le deuxième kata de la série d'itérations de chaînes !
+
+C'est parti !
+
+Nous avons une chaîne s.
+
+Disons que vous commencez avec ceci : « Chaîne ».
+
+La première chose à faire est de l'inverser : « gnirtS ».
+
+Ensuite, vous prenez la chaîne de la première position et l'inversez à nouveau : « gStrin ».
+
+Ensuite, vous prenez la chaîne de la deuxième position et l'inversez à nouveau : « gSnirt ».
+
+Ensuite, vous prenez la chaîne de la troisième position et l'inversez à nouveau : « gSntri ».
+
+Continuez ce modèle jusqu'à ce que vous ayez parcouru toutes les positions, puis vous obtiendrez la chaîne créée. Pour cette chaîne, vous obtiendrez : « gSntir ».
+
+Maintenant,
+
+Tâche :
+Dans ce kata, nous avons également un nombre x.
+
+Prenez cette fonction d'inversion et appliquez-la à la chaîne x fois.
+
+Renvoyer le résultat de la chaîne après avoir appliqué la fonction d'inversion x fois.
+
+Exemple où s = "Chaîne" et x = 3 :
+
+Après 0 itération, s = "Chaîne"
+Après 1 itération, s = "gSntir"
+Après 2 itérations, s = "rgiStn"
+Après 3 itérations, s = "nrtgSi"
+
+Vous renverriez donc "nrtgSi".
+Remarque :
+La longueur des chaînes peut dépasser 2 millions.
+
+x dépasse un milliard.
+
+Préparez-vous à optimiser.
+
+Si c'est trop compliqué, consultez la page : https://www.codewars.com/kata/string-%3E-n-iterations-%3E-string/java

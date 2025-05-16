@@ -1,0 +1,11 @@
+Cet examen est un peu moins compliqué que le premier. Il suffit de faire l'un des deux exercices proposés et le tour est joué. 
+
+Voici les deux exercices qui pourraient vous être demandés :
+
+    ft_printf ou affiche_fi
+
+        Celui-ci est assez simple : il suffit d'implémenter une partie de la conversion du printf d'origine : %x, %s et %d. C'est assez simple.
+
+    Get8next8line ou obtenir_la_ligne_suivante
+
+        Il y a quelque temps, cet exercice n'était pas compilé avec l'option -D BUFFER_SIZE ; il pouvait donc être réalisé sur trois (3) lignes de code. Mais le sujet a changé et il faut maintenant créer une fonction get_next_line complète.

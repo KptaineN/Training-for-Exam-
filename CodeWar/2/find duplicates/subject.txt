@@ -1,0 +1,22 @@
+Description:
+
+Given an array, find the duplicates in that array, and return a new array of those duplicates. The elements of the returned array should appear in the order when they first appeared as duplicates.
+
+Note: numbers and their corresponding string representations should not be treated as duplicates (i.e., "1" != 1).
+Examples
+
+[1, 2, 4, 4, 3, 3, 1, 5, 3, "5"]  ==>  [4, 3, 1]
+[0, 1, 2, 3, 4, 5]                ==>  []
+
+
+Description :
+
+Soit un tableau, recherchez les doublons dans ce tableau et renvoyez un nouveau tableau de ces doublons. Les éléments du tableau renvoyé doivent apparaître dans l'ordre où ils sont apparus comme doublons.
+
+Remarque : les nombres et leurs représentations sous forme de chaîne correspondantes ne doivent pas être traités comme des doublons (par exemple, « 1 » != 1).
+Exemples
+
+[1, 2, 4, 4, 3, 3, 1, 5, 3, « 5 »] ==> [4, 3, 1]
+[0, 1, 2, 3, 4, 5] ==> []
+
+

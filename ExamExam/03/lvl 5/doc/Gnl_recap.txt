@@ -1,0 +1,305 @@
+obtenir_la_ligne_suivante
+
+Lire une ligne d'un fd est beaucoup trop fastidieux
+
+Ce projet consiste à programmer une fonction qui renvoie une ligne lue à partir d'un descripteur de fichier.
+
+Ce projet vous permettra non seulement d'ajouter une fonction très pratique à votre collection, mais il vous fera également apprendre un nouveau concept très intéressant en programmation C : les variables statiques.
+
+ouvrir() et lire()
+
+Pour démarrer ce projet, vous devez d'abord ouvrir un fichier texte. Une fois ouvert, nous pourrons le lire. Pour ce faire, utilisez les fonctions open() et read().
+
+PS : Si vous ne savez pas ce qu'est un descripteur de fichier (fd),checker fd en bas.
+
+ouvrir ()
+
+Pour que la fonction fonctionne, vous devez d’abord implémenter la bibliothèque suivante
+
+#include <fcntl.h>
+
+Cette fonction vous permettra d'ouvrir et d'accéder à un fichier. Son prototype est le suivant :
+
+int open (const char* chemin, int drapeaux [, int mode ]);
+
+Chemin
+
+Il correspond au titre du fichier que vous souhaitez ouvrir/créer. 
+
+Il fait également référence à l'emplacement du fichier. Si vous ne travaillez pas dans le même répertoire que le fichier, vous pouvez fournir un chemin absolu commençant par « / ».
+Drapeaux
+
+Vous devez indiquer à votre fonction le type d'accès souhaité. Cela se fait à l'aide d'indicateurs. Voici la liste des informations relatives à chaque indicateur :
+
+    O_RDONLY : En mode lecture seule, ouvrez le fichier.
+
+    O_WRONLY : En mode écriture seule, ouvrez le fichier
+
+    O_RDWR : ouvrir le fichier en mode lecture et écriture
+
+    O_CREAT : cet indicateur est appliqué pour créer un fichier s'il n'existe pas dans le chemin ou le répertoire spécifié
+
+    O_EXCL : empêche la création du fichier s'il existe déjà dans le répertoire ou l'emplacement.
+
+Valeur de retour
+
+La valeur de retour de open() est un descripteur de fichier, un petit entier positif qui indexe une entrée de la table des descripteurs de fichiers ouverts du processus. En cas d'erreur, la fonction renvoie -1 comme synonyme d'échec.
+
+Pour le moment, rien ne s'affiche, car cette fonction sert uniquement à ouvrir un fichier. Vous devrez utiliser une fonction supplémentaire pour la rendre utile. Par exemple, la fonction read() que nous allons voir maintenant.
+
+lire ()
+
+La fonction est prototypée de cette façon : 
+
+ssize_t read(int fichiers, void *buf, size_t nbyte);
+
+Cette fonction tente de lire nbyte octets de données de l'objet référencé par le descripteur fildes dans le tampon pointé par buf. La fonction read() démarre à une position donnée par le pointeur associé à fildes. À la fin, le pointeur est incrémenté du nombre d'octets (nbyte) effectivement lus.
+
+C'est bien expliqué dans la vidéo ci-dessous, je ne vais donc pas m'y attarder une fois de plus :
+https://www.youtube.com/watch?v=-Mt2FdJjVno&ab_channel=nikito
+--------------------------------------------------------------
+
+Construire la chose
+
+Pour cette fonction, il ne s'agira pas d'une construction étape par étape, car décrire chaque étape que vous devez suivre pour créer la fonction est assez difficile.
+
+Je vais vous donner des conseils sur ce que vous devez faire pour y parvenir.
+Fonctions LIBFT
+
+Pour ce projet, j'ai utilisé certaines des fonctions LIBFT que vous connaissez déjà et que vous avez créées.
+
+Je ne vous dirai pas exactement où et quand vous devez les utiliser, mais je vous donnerai les fonctions que j'ai utilisées, peut-être que cela vous donnera des idées sur par où commencer ou vous débloquera si vous êtes bloqué sur quelque chose.
+
+    FT_STRCHR
+
+    FT_STRDUP
+
+    FT_STRLEN
+
+    FT_SUBSTR
+
+    FT_STRJOIN
+
+Fonctions supplémentaires
+
+En plus de ces 5 fonctions, j'ai utilisé 3 autres fonctions :
+
+    char *get_next_line(int fd)
+
+    char *_fill_line_buffer(int fd, char *left_c, char *buffer)
+
+    char *_set_line(char *line_buffer)
+
+Expliquer les fonctions
+
+Chacune de ces trois fonctions a une utilité spécifique dans le projet. Je vais décrire ici le rôle de chaque fonction pour vous donner une idée de ce qu'il faut faire. Vous comprendrez également mieux où j'aurais pu utiliser les fonctions LIBFT.
+
+Ce sont les principales fonctions de ce projet, j'espère que ces explications de ce qu'elles font chacune dans mon projet pourront vous aider à travailler seul.
+
+Dans la partie suivante, vous trouverez le code complet et commenté de ces trois fonctions. Je n'expliquerai pas les autres fonctions, car vous devriez déjà les avoir corrigées et comprises.
+
+
+---------------------------------------------------------------
+FD : ->
+Descripteurs de fichiers (FD)
+
+Je vais essayer d'expliquer ce qu'est un descripteur de fichier car il est utilisé dans la plupart des projets
+Qu'est-ce qu'un descripteur de fichier ?
+
+Un descripteur de fichier est une variable int qui identifie de manière unique un fichier ouvert.
+Terminologie
+
+Avant d'aller plus loin dans l'explication, je dois décrire certains termes que j'utiliserai sur cette page.
+Terme
+Description
+
+Descripteur de fichier
+
+Il s'agit de l'index de l'entrée de la table de fichiers dans la table des descripteurs de fichiers.
+
+Tableau des descripteurs de fichiers
+
+Il s'agit d'un tableau d'entrées de table de fichiers, chaque processus obtient sa propre table de descripteurs de fichiers.
+
+Entrée de la table des fichiers
+
+Une entrée de table de fichiers est une structure qui contient des informations sur un fichier.
+
+Table de fichiers globale
+
+Il s’agit d’une table à l’échelle du système contenant tous les fichiers.
+(Il ne peut pas contenir tous les fichiers à la fois, mais le système d'exploitation mettra automatiquement à jour le tableau si vous demandez un fichier qui ne figure pas dans ce tableau).
+
+Lorsque vous utilisez un descripteur de fichier, avec la fonction read(2) par exemple, il se passe ce qui suit :
+
+    Rechercher le fichier dans la table des fichiers globaux
+
+        Si le fichier est trouvé, passez à l’étape suivante.
+
+        Si le fichier n'est pas trouvé, le système d'exploitation mettra à jour la table de fichiers globale pour rendre le fichier demandé disponible, puis reviendra à l'étape 1.
+
+    Créez une entrée de table de fichiers dans la table de descripteur de fichiers pour le fichier demandé.
+
+    Affectez le premier descripteur de fichier inutilisé à l'entrée de table de fichiers créée.
+
+// insérer le schéma ici
+Descripteurs de fichiers standard
+
+En C, comme dans la plupart des systèmes Unix, trois descripteurs de fichiers standards sont automatiquement ajoutés à la table des descripteurs de fichiers. Ces descripteurs constituent les descripteurs de fichiers d'entrée/sortie standard et ont toujours les valeurs suivantes :
+
+    0 : ce descripteur de fichier représente l'entrée standard (=> entrée standard, le terminal). Il s'agit du descripteur de fichier utilisé lors de la lecture des entrées utilisateur depuis le terminal.
+
+    1 : ce descripteur de fichier représente la sortie standard (=> sortie standard, le terminal). Il s'agit du descripteur de fichier utilisé lors de l'écriture sur le terminal.
+
+    2 : ce descripteur de fichier représente la sortie d'erreur standard (=> sortie d'erreur standard, le terminal). C'est le descripteur de fichier utilisé lors de l'écriture d'une erreur sur le terminal. L'information est écrite de la même manière, mais un programme qui enregistre les erreurs dans un fichier peut rediriger tout ce qui est écrit dans la sortie d'erreur standard vers un fichier. Le système d'exploitation gère cette opération d'une autre manière.
+
+Exemples
+
+Lorsque vous utilisez la fonction write(2), vous utilisez en fait un descripteur de fichier.
+
+Le prototype de la fonction write(2) est le suivant :
+
+ taille_t écrire(int fd, const void *buf, taille_t compter);
+
+Comme vous pouvez le voir, le premier paramètre de cette fonction est un int appelé fd, cela vous semble familier, n'est-ce pas ?
+
+Vous pouvez spécifier dans quel fichier écrire avec le premier paramètre, je vais faire un exemple rapide pour vous montrer comment il pourrait être utilisé.
+// Including the unistd header for the write(2) function
+#include <unistd.h>
+// Including the fcntl header for the open(2) function
+#include <fcntl.h>
+
+// Prototypes of the functions declared under the main function
+void ft_putchar_terminal(char c);
+void ft_putchar_test_file(char c);
+
+// main function
+int main(void)
+{
+    // calling the ft_putchar_terminal function with character T
+    ft_putchar_terminal("T");
+    // calling the ft_putchar_test_file function with character F
+    ft_putchar_test_file("F");
+    return (0);
+}
+
+/* This function will simply write one character to the terminal on the 
+ * standard output. As explained above, the fd for stdout is 1, so we put
+ * 1 as a first parameter to the write(2) function.
+ */
+void ft_putchar_terminal(char c)
+{
+    write(1, &c, 1);
+}
+
+/* This function will open a file called "test.txt" with the open(2) function.
+ * Once the file is opened, store the file descriptor in the fd variable.
+ * I then check if there was an error opening the file.
+ * If no error, I write the character F in the file test.txt
+ * If there is an error, I write an error message to the standard error output.
+ */
+void ft_putchar_test_file(char c)
+{
+    int fd;
+    
+    /* Opening the test.txt file in Read/Write mode with open(2) function
+     * then assigning the returned file descriptor value to the fd variable.
+     */
+    fd = open("test.txt", O_RDWR);
+    /* Checking if the file was correctly opened.
+     * The open function returns -1 if there is an error opening the file.
+     */
+    if (fd > 0)
+        /* Writing the F character to the test.txt file by passing
+         * its file descriptor as first parameter to the write(2) function.
+         */
+        write(fd, &c, 1);
+    else
+        /* If there was an error opening the file, the value of fd will be -1
+         * thus it won't go inside the previous condition so I write an error
+         * message to the stderr by passing the fd descriptor 2 as first parameter
+         * to the write(2) function.
+         */
+        write(2, "test.txt not found.\n", 20);
+}
+Comment ça marche
+
+Lorsque vous lisez des octets à partir d'un descripteur de fichier, il se souvient où ils se trouvaient la dernière fois dans le fichier.
+
+Cela signifie que si vous lisez 20 octets à partir d'un fichier, la prochaine fois que vous lirez à partir du même descripteur de fichier, il commencera à lire à partir de l'octet 21. Jetez un œil à l'exemple ci-dessous.
+// Including the unistd header for the write(2) & read(2) function
+#include <unistd.h>
+// Including the fcntl header for the open(2) function
+#include <fcntl.h>
+
+// Prototypes of the functions declared under the main function
+void ft_putchar_terminal(char c);
+void ft_putchar_test_file(char c);
+
+// main function
+int main(void)
+{
+    // calling the ft_putchar_terminal function with character T
+    ft_putchar_terminal("T");
+    // calling the ft_putchar_test_file function with character F
+    ft_putchar_test_file("F");
+    return (0);
+}
+
+/* This function will simply write one character to the terminal on the 
+ * standard output. As explained above, the fd for stdout is 1, so we put
+ * 1 as a first parameter to the write(2) function.
+ */
+void ft_putchar_terminal(char c)
+{
+    write(1, &c, 1);
+}
+
+/* This function will open a file called "test.txt" with the open(2) function.
+ * Once the file is opened, store the file descriptor in the fd variable.
+ * I then check if there was an error opening the file.
+ * If no error, I write the character F in the file test.txt
+ * If there is an error, I write an error message to the standard error output.
+ */
+void ft_putchar_test_file(char c)
+{
+    int fd;
+    
+    /* Opening the test.txt file in Read/Write mode with open(2) function
+     * then assigning the returned file descriptor value to the fd variable.
+     */
+    fd = open("test.txt", O_RDWR);
+    /* Checking if the file was correctly opened.
+     * The open function returns -1 if there is an error opening the file.
+     */
+    if (fd > 0)
+        /* Writing the F character to the test.txt file by passing
+         * its file descriptor as first parameter to the write(2) function.
+         */
+        write(fd, &c, 1);
+    else
+        /* If there was an error opening the file, the value of fd will be -1
+         * thus it won't go inside the previous condition so I write an error
+         * message to the stderr by passing the fd descriptor 2 as first parameter
+         * to the write(2) function.
+         */
+        write(2, "test.txt not found.\n", 20);
+}
+
+-------------------------------
+
+Variables statiques
+
+C'est le nouveau concept que nous apprenons au cours de ce projet. Il est essentiel de bien le comprendre avant de poursuivre.
+
+Nous n'allons pas refaire l'histoire une fois terminée. Pour cette partie théorique, nous vous recommandons de consulter la page si vous ne savez pas ce qu'est une variable statique, qui est excellente.
+https://www.geeksforgeeks.org/static-variables-in-c/
+
+https://www.youtube.com/watch?v=xgDSXNOHTIA&ab_channel=nikito
+
+https://medium.com/@lannur-s/gnl-c3cff1ee552b
+https://medium.com/@lannur-s/42-get-next-line-guide-string-approach-chapter-2-mallocs-and-frees-of-course-with-valgrind-e7ccbf31526c
+https://medium.com/@lannur-s/42-get-next-line-guide-string-approach-chapter-4-all-about-the-buffer-5a8ef81a6551
+https://medium.com/@lannur-s/42-get-next-line-guide-string-approach-chapter-3-understanding-the-subject-5101454806ce
+
+https://github.com/Raspurrin/42Guides/blob/main/get_next_line/get_next_line.md

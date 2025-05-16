@@ -1,0 +1,216 @@
+L'objectif de ce projet est simple : reproduire la fonction printf.
+
+En un mot, la fonction printf est une commande permettant d'afficher une chaîne formatée à l'écran. 
+
+Le mot « format » signifie que les spécificateurs de format, qui commencent par le caractère %, indiquent l'emplacement et la méthode de conversion d'un élément de données (tel qu'un nombre) en caractères. 
+
+Prenons un exemple. 
+
+Tout d'abord, pour utiliser la fonction printf en C, vous devez inclure la bibliothèque « stdio » (entrée/sortie standard).
+
+#include <stdio.h>
+
+int main()
+{
+	printf("Bonjour, je m'appelle Laura et j'ai 23 ans\n");
+	printf("bonjour, je m'appelle %s et j'ai %d ans\n", "Laura", 22);
+}
+
+À la ligne 5, j'ai exécuté un printf d'une chaîne simple. À la ligne suivante, à la ligne 6, j'ai utilisé les spécificateurs de format pour que vous puissiez mieux comprendre.
+
+Les deux fonctions renverront la même chose mais c'est dans la construction qu'elles diffèrent.
+
+Au début de la phrase, chaque caractère est copié/écrit littéralement dans la sortie de la fonction. Ensuite, lorsque la fonction trouve un spécificateur de format (commençant par un caractère %), elle récupère l'argument se trouvant à la même position et l'écrit d'une manière très spécifique.
+
+Par exemple, lorsqu'il trouve le premier %, il vérifie son type. Dans notre exemple, le premier argument est « s », il le traite donc comme une chaîne et utilise une méthode spécifique pour copier cet élément dans le résultat de la fonction. Il fait de même lorsqu'il trouve le % suivant. Etc.
+Spécificateurs de format
+
+Le caractère après le « % » a différentes significations. Voyons celles dont nous avons besoin pour réaliser ce projet pour l'école 42.
+Personnage
+Description
+
+%
+
+Imprime un caractère %.
+
+d, i
+
+Imprimez un int sous forme d'entier signé. %d et %i sont synonymes pour la sortie, mais sont différents lorsqu'ils sont utilisés avec scanf pour l'entrée (où l'utilisation de %i interprétera un nombre comme hexadécimal s'il est précédé de 0x, et octal s'il est précédé de 0.)
+
+u
+
+Imprimer un entier décimal non signé.
+
+x, X
+
+Imprimez un entier non signé sous forme de nombre hexadécimal. x utilise des lettres minuscules et X utilise des majuscules.
+
+s
+
+Imprimez une chaîne terminée par un caractère nul (\0).
+
+c
+
+Imprimer un seul caractère (char).
+
+p
+
+Affiche l'adresse d'un pointeur ou de toute autre variable. La sortie est affichée au format hexadécimal. Il s'agit d'un spécificateur de format utilisé pour afficher des données de type (void *).
+
+Le prototype de la fonction printf est construit comme ceci :
+
+int ft_printf(const char *format, ...);
+
+Comme vous pouvez le voir, la fonction printf renvoie une valeur de type int. Mais pourquoi ?
+
+En bref, il s'agit principalement de vérifier les erreurs. Vous pouvez vérifier si l'opération a réussi ou non grâce à la valeur de retour. Vérifier la valeur de retour de printf vous permet de détecter les échecs plus tôt et de ne pas perdre de temps à essayer d'écrire des millions de lignes alors que la première ligne a déjà échoué.
+
+    Si une valeur positive est renvoyée (indiquant le nombre de caractères écrits), cela signifie que l'opération a réussi. 
+
+    Si un nombre négatif est renvoyé, il y a eu une erreur.
+    
+Si vous souhaitez vérifier quelle valeur la fonction renvoie, vous pouvez faire un printf de votre printf.
+int main()
+{
+    int result = printf("Phrase pour savoir combien de %s\n", "caractères ont été écrits");
+    
+    printf("%d caractères ont été écrits", résultat);
+}
+
+
+
+Fonctions variadiques
+
+C'est le nouveau concept que nous apprenons au cours de ce projet. Il est essentiel de bien le comprendre avant de poursuivre.
+
+Les fonctions que vous avez utilisées et créées jusqu'à présent dans votre cours avaient des arguments fixes. Il pouvait y en avoir plusieurs, mais vous saviez toujours à l'avance quels arguments seraient nécessaires.
+
+Par exemple, strlen prend uniquement une chaîne en entrée (int ft_strlen(char *str)) et split prend deux éléments en entrée (**ft_split(char const *s, char c)). Vous voyez l'idée.
+
+Une fonction variadique est une fonction qui accepte "un nombre variable d'arguments". Elle est caractérisée par le « … » dans une fonction. 
+
+	int ft_printf(const char *format, ...);
+	// const char *format est l'argument obligatoire de printf
+	// La fonction variadique doit avoir au moins un argument obligatoire. Il n'y a pas de nombre minimum d'arguments variables.
+
+Lorsqu'on appelle la fonction printf, on ne sait pas à l'avance combien d'éléments on souhaite afficher. Autrement dit, on ne sait pas combien de fois le spécificateur de format sera utilisé.
+	int	ft_printf(const char *format, char *string, int age);
+	
+Heureusement, le langage C est bien conçu. Il n'est pas nécessaire de réécrire la fonction printf à chaque modification du nombre d'arguments en entrée. Il suffit d'inclure la bibliothèque « stdarg » qui permet d'utiliser un nouveau type de variable, va_list, et trois macros très utiles : va_start, va_arg et va_end.
+	#include <stdarg.h>
+	
+Voyons de plus près comment les utiliser
+
+	va_list, va_start, va_end et va_arg
+
+	# va_list - nouveau type d'objet
+
+va_list est un type d'objet permettant de stocker les informations nécessaires aux macros va_start, va_copy, va_arg et va_end (que vous comprendrez dans quelques minutes). Autrement dit, il s'agit d'une liste contenant tous les arguments dynamiques.
+
+Pour créer une variable de ce type, vous devrez le faire de la même manière que n'importe quelle autre variable.
+	va_list    any_name_you_want;
+	// we will call it args for the next example:
+	va_list    args;
+Cela créera la liste des arguments dynamiques qui peuvent être illustrés comme suit
+
+Dans cet exemple, la fonction printf prend deux arguments supplémentaires, en plus de l'argument obligatoire. Ces deux arguments sont les arguments de la variable et seront stockés dans la variable de type valist créée précédemment, grâce à va_start.
+
+	# va_start - macro de fonction
+
+La macro va_start initialise tout, avant que nous puissions parcourir notre liste d'arguments variables (va_list). Il faut l'écrire ainsi :
+	va_start( va_list var, parameterN );
+	// in our example, it would be:
+	va_start( args, format);
+	
+var est une variable de type arg_list (args pour nous)
+
+    parameterN est le paramètre nommé précédant le premier paramètre dynamique (dans notre cas, avec printf, ce serait la chaîne initiale) - en d'autres termes, c'est l'argument obligatoire
+
+Son objectif est de définir les éléments stables et ceux qui varieront. C'est à ce moment-là que votre variable va_list contiendra tous les éléments de la table.
+
+// va_start doit être appelé avant toute utilisation de va_arg - sinon votre variable/table va_list sera vide.
+
+	# va_arg - macro de fonction
+
+Maintenant que tout est prêt, vous pouvez commencer à utiliser et à manipuler vos arguments de variables. Pour ce faire, utilisez va_arg.
+
+Cette macro permet d'accéder aux arguments de la fonction variadique. Chaque appel à va_arg permet de passer à l'argument suivant. 
+
+va_arg prendra comme argument d'abord la liste des arguments dynamiques que nous avions définis au tout début (objet va_list) et le type de la variable de l'argument suivant.
+va_arg( va_list var, type_de_la_variable )
+La longueur de notre liste d'arguments variables (args) est de 2. Il y a un argument de chaîne en première position et un argument int en deuxième position.
+
+Pour accéder au premier argument, vous devrez appeler va_arg une fois et spécifier le type de l'argument. Dans ce cas, le premier argument est une chaîne, définie par un pointeur.
+
+Pour accéder au deuxième argument, procédez de la même manière. Mais cette fois, le type de l'argument est « int ».
+// access the first argument (type "string")
+va_arg( args,  char * ) // -> "Laura"
+
+// access the second argument (type "int")
+va_arg( args, int ) // -> 23
+
+	# va_end - macro de fonction
+
+Une fois votre programme terminé, n'oubliez pas de nettoyer l'objet que vous avez initialisé en appelant va_start.
+
+va_end peut modifier l'objet, qui était appelé "args" dans notre exemple précédent, afin qu'il ne soit plus utilisable.
+	va_end( va_list var );
+	// and in our example:
+	va_end (args);
+va_end() libérera la mémoire allouée.
+
+Maintenant que vous avez les bases et compris la partie la plus compliquée (les fonctions variadiques (effrayantes, non ?), vous pouvez essayer de créer votre propre printf : le légendaire ft_printf. Faisons-le ensemble, étape par étape.
+
+Maintenant que vous avez compris les bases et le fonctionnement de la fonction à répliquer, commençons à construire la vôtre en suivant ce guide.
+
+Dans cette partie, nous ne vous donnerons pas la solution. Nous tenterons de décrire les étapes nécessaires pour réussir à écrire votre propre printf :)
+
+Les fonctions autorisées pour ce projet sont : malloc, free, write, va_start, va_arg, va_copy et va_end. Toute autre fonction utilisée entraînera l'échec du projet.
+
+Vous devrez également créer un Makefile et un fichier d'en-tête avec toutes les fonctions que vous utiliserez.
+
+Formulation générale
+
+Ce que j'aime faire avant de coder, c'est commencer par poser le problème sur papier. Décrire chaque étape avec précision avant de se lancer dans une course effrénée. C'est une façon de penser et de résoudre le problème, parmi tant d'autres.
+
+    La fonction printf écrira chaque caractère de la chaîne initiale, un par un, jusqu'à ce qu'elle trouve un %.
+
+    Lorsqu'un %, est trouvé, l'élément est examiné à l'index/position suivant(e). Il recherche le caractère définissant le type du premier argument de la variable. 
+
+    En fonction de ce qu'il trouve, il appellera une méthode qui affichera l'argument du type particulier en sortie.
+    -> s'il y a un "s" après le %, alors vous aurez besoin d'une fonction qui affiche les chaînes.
+    -> s'il y a un "d" après le %, alors vous aurez besoin d'une fonction qui affiche des nombres.
+    etc.
+
+    Une fois le premier argument de variable écrit, vous revenez à l'étape 1, jusqu'à ce que la chaîne soit terminée (c'est-à-dire jusqu'à ce que vous trouviez un caractère nul (\0)).
+
+(1 - 4) : N'oubliez pas de compter le nombre de caractères imprimés à chaque fois, afin de renvoyer le nombre final de caractères à la fin de la fonction.
+
+Notre programme écrira les caractères de l'index 0 à 16, un par un, tout en incrémentant la variable « count ». 
+    -> À ce stade du programme, la fonction printf aurait dû afficher « bonjour, je m'appelle » et le nombre renvoyé par la fonction est 17.
+
+    Une fois qu'il rencontre le caractère « % », il arrête d'écrire et il cherchera une position plus loin. 
+    -> À ce stade, nous pointons vers la position/index 18.
+
+    Le programme vérifie maintenant le type de l'élément à cette position (après le %). Dans notre cas, le type du premier argument dynamique est « s » (%s).
+
+    Vous devrez afficher un par un les caractères du type trouvé par le programme. Comme il s'agit d'une chaîne, nous pouvons par exemple utiliser la fonction « putstr » créée dans le projet « libft » pour afficher chaque caractère. N'oubliez pas de compter également le nombre de caractères de cette chaîne et de l'ajouter au nombre initial.
+
+    Une fois le premier argument dynamique (celui correspondant à %s) affiché, vous pouvez revenir à la phrase initiale et continuer le travail.
+    -> À ce stade du programme, la fonction printf aurait dû afficher « bonjour, je m'appelle Laura » et le nombre que la fonction renvoie est 21 (= total de caractères affichés).
+
+    Notre programme va ensuite réécrire chaque caractère, un par un, de l'index 20 à 27 tout en incrémentant la variable "count".
+
+    Le programme va à nouveau trouver un % (position 28), arrêter d'écrire et chercher l'élément suivant.
+
+    Le programme vérifie maintenant le type de l'élément à cette position (après le %). Dans notre cas, le type du deuxième argument dynamique est « d » (%d). Cela signifie que vous appellerez une fonction qui affichera le nombre. 
+    -> À ce stade du programme, la fonction printf aurait dû afficher "bonjour, je m'appelle Laura et j'ai 23 ans".
+
+    Notre programme va ensuite réécrire chaque caractère, un par un, de l'index 30 jusqu'à la fin tout en incrémentant la variable "count".
+    -> À ce stade du programme, la fonction printf aurait dû afficher « bonjour, je m'appelle Laura et j'ai 23 ans » et le nombre que la fonction renvoie est 42 (42 caractères imprimés au total).
+
+Et voilà ! Le projet printf est assez simple à réaliser ! Je ne vous donnerai pas la réponse, car il est toujours préférable de le faire soi-même (et celui-ci n'est pas si difficile) :) Je pense que les étapes ci-dessus devraient vous aider à réussir 80 à 90 % du projet. Ensuite, il y a quelques subtilités que je vous laisse découvrir (attention spoiler : afficher un pointeur ou un hexadécimal est un peu plus difficile qu'afficher un simple caractère).
+
+Bonne chance avec printf... ce sera une fonction vraiment très utile pour tous les autres projets que vous devrez réaliser
+
+https://github.com/Raspurrin/42Guides/blob/main/ft_printf/ft_printf.md
