@@ -1,0 +1,70 @@
+Assignment name  : vbc
+Expected files   : *.c *.h
+Allowed functions: malloc, calloc, realloc, free, printf, isdigit, write
+--------------------------------------------------------------------------------
+
+Write a program that will print the result of a math expression given as
+argument.
+You must handle the operations + * and the parenthesis.
+You don't have to handle whitespaces in the expression.
+All the values in the expression will be between 0 and 9 included.
+In case of unexpected symbol or inappropriate parenthesis, you will
+print "Unexpected token '%c'\n" and exit with the code 1 (if the
+symbol is the end of input you will print: "Unexpected end of input\n").
+In case of a syscall failure you will just exit with the code 1.
+
+You will find in this directory the beginning of the code you need to write.
+
+For example this should work:
+$> ./vbc '1' | cat -e
+1$
+$> ./vbc '2+3' | cat -e
+5$
+$> ./vbc '3*4+5' | cat -e
+17$
+$> ./vbc '3+4*5' | cat -e
+23$
+$> ./vbc '(3+4)*5' | cat -e
+35$
+$> ./vbc '(((((2+2)*2+2)*2+2)*2+2)*2+2)*2' | cat -e
+188$
+$> ./vbc '1+' | cat -e
+Unexpected end of input$
+$> ./vbc '1+2)' | cat -e
+Unexpected token ')'$
+$> ./vbc '1+2+3+4+5' | cat -e
+15$
+$> ./vbc '(1)' | cat -e
+1$
+$> ./vbc '(((((((3)))))))' | cat -e
+3$
+$> ./vbc '(1+2)*3' | cat -e
+9$
+
+
+Nom de l'exercice : vbc
+Fichiers attendus : *.c *.h
+Fonctions autorisées : malloc, calloc, realloc, free, printf, isdigit, write
+--------------------------------------------------------------------------------
+
+Écrivez un programme qui affichera le résultat d'une expression mathématique donnée en
+argument.
+Vous devez gérer les opérations + * et les parenthèses.
+Vous n'avez pas à gérer les espaces dans l'expression.
+Toutes les valeurs dans l'expression seront entre 0 et 9 inclus.
+En cas de symbole inattendu ou de parenthèses inappropriées, vous
+afficherez "Unexpected token '%c'\n" et sortirez avec le code 1 (si le
+symbole est la fin de l'entrée, vous afficherez : "Unexpected end of input\n").
+En cas d'échec d'un appel système, vous sortirez simplement avec le code 1.
+
+Par exemple, cela devrait fonctionner :
+$> ./vbc '1' | cat -e
+1$
+$> ./vbc '2+3' | cat -e
+5$
+$> ./vbc '3*4+5' | cat -e
+17$
+$> ./vbc '3+4*5' | cat -e
+23$
+$> ./vbc '(3+4)*5' | cat -e
+35$
