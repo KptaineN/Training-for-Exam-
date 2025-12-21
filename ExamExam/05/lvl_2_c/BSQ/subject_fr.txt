@@ -1,0 +1,76 @@
+Nom du devoir : bsq
+
+Fichiers attendus : *.c *.h
+
+Fonctions et variables globales autorisées : malloc, calloc, realloc, free, fopen, fclose,
+
+getline, fscanf, fputs, fprintf, printf, stdout, stdin
+
+--------------------------------------------------------------------------------
+
+Ce programme a pour but de trouver le plus grand carré possible sur une carte, en évitant les obstacles.
+
+Un fichier contenant la carte vous sera fourni. Il sera passé en argument à votre programme.
+
+La première ligne de la carte contient les informations nécessaires à sa lecture :
+
+- Le nombre de lignes ;
+
+- Le caractère « vide » ;
+
+- Le caractère « obstacle » ;
+
+- Le caractère « plein ».
+
+La carte initiale est composée de caractères « vides » et de caractères « obstacles » sur chaque ligne.
+
+Le but du programme est de remplacer certains caractères « vides » par des caractères « pleins » afin de représenter le plus grand carré possible. La carte est ensuite mise à jour et imprimée.
+
+S'il existe plusieurs solutions, vous choisirez d'afficher la case la plus proche du haut de la carte, puis celle la plus proche de la gauche.
+
+Votre programme ne recevra qu'une seule carte en argument.
+
+S'il n'y a pas d'arguments, votre programme doit pouvoir lire l'entrée standard.
+
+Définition d'une carte valide :
+
+- Toutes les lignes de la carte doivent avoir la même longueur.
+
+- Il y a au moins une ligne d'au moins une case.
+
+- Chaque ligne se termine par un saut de ligne.
+
+- Seuls les caractères de la première ligne peuvent figurer sur la carte.
+
+- La carte est invalide si un caractère est manquant sur la première ligne, si deux caractères (case vide, case pleine et obstacle) sont identiques, ou s'il y a des caractères supplémentaires sur la première ligne.
+
+- Les caractères peuvent être n'importe quel caractère imprimable, y compris des chiffres (mais pas systématiquement). En cas de carte invalide, votre programme doit afficher « Erreur : carte invalide » sur la sortie standard, suivi d'un saut de ligne.
+
+En cas d'autres erreurs, votre programme affichera « Erreur : » suivi d'un message explicite.
+
+Exemple :
+%> cat example_file
+9.ox
+...........................
+...o......................
+............o..............
+...........................
+...o......................
+...............o...........
+...........................
+......o..............o.....
+..o.......o................
+.
+
+%> ./bsq example_file
+.....xxxxxxx...............
+....oxxxxxxx...............
+.....xxxxxxxo..............
+.....xxxxxxx...............
+....oxxxxxxx...............
+....oxxxxxxx...............
+.....xxxxxxx...o...........
+.....xxxxxxx...............
+......o..............o.....
+..o.......o................
+%>
