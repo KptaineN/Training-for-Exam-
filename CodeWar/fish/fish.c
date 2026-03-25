@@ -30,7 +30,7 @@ int main() {
     char c;
 
     clear_screen();
-    printf("\033[%d;%dH🐟", y, x); // Affiche le poisson à la position (y, x)
+    printf("\033[%d;%dH🐟\n", y, x); // Affiche le poisson à la position (y, x)
 
     while (1) {
         c = getchar(); // Lit une touche
@@ -58,7 +58,7 @@ int main() {
                         break;
                 }
                 clear_screen();
-                printf("\033[%d;%dH🐟", y, x); // Réaffiche le poisson
+                printf("\033[%d;%dH🐟\n", y, x); // Réaffiche le poisson
                 break;
         }
     }
