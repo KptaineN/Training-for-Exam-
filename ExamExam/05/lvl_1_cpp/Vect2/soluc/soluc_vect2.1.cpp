@@ -1,5 +1,5 @@
 
-#include "vect2.hpp"
+#include "soluc_vect2.hpp"
 
 vect2::vect2() : m_x(0), m_y(0) {};
 

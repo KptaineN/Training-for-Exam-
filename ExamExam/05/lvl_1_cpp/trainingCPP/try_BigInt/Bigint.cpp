@@ -183,7 +183,38 @@ Bigint operator+(const Bigint &s1, const Bigint &s2)
     std::reverse(resu.begin(), resu.end());
     return Bigint(resu);
 }
+/**
+Bigint operator+(const Bigint &s1, const Bigint &s2)
+{
+    const std::string &v1 = s1.get_value();
+    const std::string &v2 = s2.get_value();
 
+    std::string resu;
+
+    int i = (int)v1.size() - 1;
+    int j = (int)v2.size() - 1;
+    int carry = 0;
+
+    while(i >= 0 || j >= 0 || carry > 0)
+    {
+        int digit_s1 = 0;
+        if (i >= 0)
+            digit_s1 = v1[i] - '0';
+        int digit_s2 = 0;
+        if (j >= 0)
+            digit_s2 = v2[j] - '0';
+        int sum = digit_s1 + digit_s2 + carry;
+        int out_digit = sum % 10;
+        carry = sum / 10;
+
+        resu.push_back(char('0' + out_digit));
+        i--;
+        j--;
+    }
+    std::reverse(resu.begin(), resu.end());
+    return Bigint(resu);
+}
+*/
 Bigint operator<<(const Bigint &nb, int k)
 {
     std::string resu = nb.get_value();

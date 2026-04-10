@@ -1,5 +1,5 @@
-#ifndef VECT2_HPP
-#define VECT2_HPP
+#ifndef SOLUC_VECT2_HPP
+#define SOLUC_VECT2_HPP
 
 #include <iostream>
 
