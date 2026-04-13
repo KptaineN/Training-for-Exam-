@@ -1,0 +1,1348 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Flashcards Code Exam</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #111827;
+      --panel-2: #1f2937;
+      --text: #e5e7eb;
+      --muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent-2: #22c55e;
+      --danger: #ef4444;
+      --border: #334155;
+      --code: #020617;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(180deg, #020617, #0f172a);
+      color: var(--text);
+      max-width: 1200px;
+      margin-inline: auto;
+      padding: 20px;
+    }
+
+    h1, h2, h3 {
+      margin-top: 0;
+    }
+
+    .topbar {
+      display: grid;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .badge {
+      background: #1e293b;
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 20px;
+    }
+
+    .panel {
+      background: rgba(17, 24, 39, 0.94);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.22);
+    }
+
+    .stack {
+      display: grid;
+      gap: 12px;
+    }
+
+    input, textarea, select, button {
+      width: 100%;
+      margin-top: 6px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #0b1220;
+      color: var(--text);
+      padding: 10px 12px;
+      font-size: 15px;
+    }
+
+    textarea {
+      min-height: 120px;
+      resize: vertical;
+      font-family: monospace;
+      white-space: pre-wrap;
+    }
+
+    button {
+      cursor: pointer;
+      background: var(--accent);
+      border: none;
+      font-weight: bold;
+    }
+
+    button:hover {
+      filter: brightness(1.08);
+    }
+
+    button.secondary {
+      background: #475569;
+    }
+
+    button.success {
+      background: var(--accent-2);
+    }
+
+    button.danger {
+      background: var(--danger);
+    }
+
+    button.ghost {
+      background: transparent;
+      border: 1px solid var(--border);
+    }
+
+    .row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .row > * {
+      flex: 1;
+      min-width: 120px;
+    }
+
+    .card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      background: rgba(15, 23, 42, 0.65);
+      margin-bottom: 12px;
+    }
+
+    .meta {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .meta span {
+      font-size: 12px;
+      background: #1e293b;
+      color: #cbd5e1;
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+
+    pre {
+      background: var(--code);
+      color: #f8fafc;
+      padding: 12px;
+      border-radius: 12px;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      border: 1px solid #1e293b;
+      font-size: 13px;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .big-review {
+      min-height: 560px;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      width: auto;
+      padding: 10px 14px;
+      background: #1e293b;
+      border: 1px solid var(--border);
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: white;
+    }
+
+    .small {
+      font-size: 13px;
+    }
+
+    @media (max-width: 980px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="panel">
+      <h1>Flashcards Code Exam</h1>
+      <p class="muted">
+        Révision orientée examens de code : fonctions, opérateurs, théorie, cartes à trous, ajout manuel et bibliothèques prêtes.
+      </p>
+      <div class="stats" id="stats"></div>
+    </div>
+  </div>
+
+  <div class="layout">
+    <div class="stack">
+      <div class="panel">
+        <h2>Bibliothèques prêtes</h2>
+
+        <label>Choisir une bibliothèque
+          <select id="librarySelect"></select>
+        </label>
+
+        <div class="row">
+          <button onclick="loadSelectedLibrary()">Charger la bibliothèque</button>
+          <button class="secondary" onclick="loadAllBuiltins()">Tout charger</button>
+        </div>
+
+        <p class="muted small">
+          Tu peux charger des cartes “fonction → code”, des cartes à trous et des cartes théoriques.
+        </p>
+      </div>
+
+      <div class="panel">
+        <h2>Créer une carte</h2>
+
+        <label>Titre
+          <input id="newTitle" type="text" placeholder="Ex: vect2::operator+=" />
+        </label>
+
+        <label>Question
+          <textarea id="newQuestion" placeholder="Ex: Écris la fonction vect2::operator+= ..."></textarea>
+        </label>
+
+        <label>Réponse
+          <textarea id="newAnswer" placeholder="Code de la fonction..."></textarea>
+        </label>
+
+        <div class="row">
+          <label>Type
+            <select id="newType">
+              <option value="code">Code</option>
+              <option value="cloze">Cloze</option>
+              <option value="theory">Theory</option>
+            </select>
+          </label>
+
+          <label>Niveau
+            <select id="newLevel">
+              <option value="level1">Level 1</option>
+              <option value="level2">Level 2</option>
+              <option value="theory">Theory</option>
+              <option value="custom">Custom</option>
+            </select>
+          </label>
+        </div>
+
+        <label>Bibliothèque / thème
+          <input id="newLibrary" type="text" placeholder="Ex: vect2 / bigint / theory / perso" />
+        </label>
+
+        <button class="success" onclick="addCustomCard()">Ajouter la carte</button>
+      </div>
+
+      <div class="panel">
+        <h2>Filtres</h2>
+
+        <label>Recherche
+          <input id="searchInput" type="text" placeholder="Rechercher..." oninput="renderAll()" />
+        </label>
+
+        <div class="row">
+          <label>Bibliothèque
+            <select id="filterLibrary" onchange="renderAll()">
+              <option value="all">Toutes</option>
+            </select>
+          </label>
+
+          <label>Type
+            <select id="filterType" onchange="renderAll()">
+              <option value="all">Tous</option>
+              <option value="code">Code</option>
+              <option value="cloze">Cloze</option>
+              <option value="theory">Theory</option>
+            </select>
+          </label>
+        </div>
+
+        <label>Niveau
+          <select id="filterLevel" onchange="renderAll()">
+            <option value="all">Tous</option>
+            <option value="level1">Level 1</option>
+            <option value="level2">Level 2</option>
+            <option value="theory">Theory</option>
+            <option value="custom">Custom</option>
+          </select>
+        </label>
+      </div>
+    </div>
+
+    <div class="stack">
+      <div class="panel">
+        <div class="tabs">
+          <button class="tab-btn active" data-tab="review" onclick="switchTab('review')">Réviser</button>
+          <button class="tab-btn" data-tab="library" onclick="switchTab('library')">Bibliothèque</button>
+        </div>
+
+        <div id="tab-review" class="big-review">
+          <h2>Révision</h2>
+
+          <div class="row">
+            <button onclick="pickRandomCard()">Carte aléatoire</button>
+            <button class="secondary" onclick="toggleAnswer()">Voir / Masquer la réponse</button>
+            <button class="ghost" onclick="nextReviewCard()">Suivante</button>
+          </div>
+
+          <div id="reviewEmpty" class="card">
+            <p class="muted">Choisis une carte aléatoire pour commencer.</p>
+          </div>
+
+          <div id="reviewCard" class="hidden">
+            <div class="card">
+              <div class="meta" id="reviewMeta"></div>
+              <h3 id="reviewTitle"></h3>
+              <div>
+                <strong>Question</strong>
+                <div id="reviewQuestion"></div>
+              </div>
+              <div style="margin-top: 12px;">
+                <strong>Ta réponse</strong>
+                <textarea id="userAnswer" placeholder="Écris ici ta réponse..."></textarea>
+              </div>
+              <div id="answerZone" class="hidden" style="margin-top: 12px;">
+                <strong>Réponse attendue</strong>
+                <pre id="reviewAnswer"></pre>
+                <div id="comparison" class="muted" style="margin-top: 10px;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="tab-library" class="hidden">
+          <h2>Bibliothèque</h2>
+          <div id="cardsList"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "flashcards_exam_app_v2";
+    const LOADED_LIBRARIES_KEY = "flashcards_loaded_libraries_v2";
+
+    const BUILTIN_LIBRARIES = {
+      "vect2-level1": {
+        name: "vect2 - level1",
+        cards: [
+          {
+            title: "vect2::vect2()",
+            question: "Écris le constructeur par défaut de vect2.",
+            answer: `vect2::vect2() : _x(0), _y(0) {}`,
+            type: "code",
+            level: "level1",
+            library: "vect2"
+          },
+          {
+            title: "vect2::vect2(int x, int y)",
+            question: "Écris le constructeur avec paramètres de vect2.",
+            answer: `vect2::vect2(int x, int y) : _x(x), _y(y) {}`,
+            type: "code",
+            level: "level1",
+            library: "vect2"
+          },
+          {
+            title: "vect2 copy constructor",
+            question: "Écris le constructeur de copie de vect2.",
+            answer: `vect2::vect2(const vect2 &copy) : _x(copy._x), _y(copy._y) {}`,
+            type: "code",
+            level: "level1",
+            library: "vect2"
+          },
+          {
+            title: "vect2 destructor",
+            question: "Écris le destructeur de vect2.",
+            answer: `vect2::~vect2() {}`,
+            type: "code",
+            level: "level1",
+            library: "vect2"
+          },
+          {
+            title: "vect2::operator=",
+            question: "Écris l'opérateur d'affectation de vect2.",
+            answer: `vect2 &vect2::operator=(const vect2 &other)
+{
+\tif (this != &other)
+\t{
+\t\t_x = other._x;
+\t\t_y = other._y;
+\t}
+\treturn *this;
+}`,
+            type: "code",
+            level: "level1",
+            library: "vect2"
+          },
+          {
+            title: "vect2::operator==",
+            question: "Écris l'opérateur == de vect2.",
+            answer: `bool\tvect2::operator==(const vect2 &other) const
+{
+\tif (this->_x == other._x && this->_y == other._y)
+\t\treturn true;
+\treturn false;
+}`,
+            type: "code",
+            level: "level1",
+            library: "vect2"
+          },
+          {
+            title: "vect2::operator[]",
+            question: "Écris la version non const de operator[] pour vect2.",
+            answer: `int &vect2::operator[](int i)
+{
+\tif (i == 0)
+\t\treturn _x;
+\telse if (i == 1)
+\t\treturn _y;
+\telse
+\t\tthrow std::out_of_range("out of bound vect2");
+}`,
+            type: "code",
+            level: "level1",
+            library: "vect2"
+          },
+          {
+            title: "vect2::operator+",
+            question: "Écris l'opérateur + de vect2.",
+            answer: `vect2\tvect2::operator+(const vect2 &other) const
+{
+\tint x = this->_x + other._x;
+\tint y = this->_y + other._y;
+\treturn vect2(x, y);
+}`,
+            type: "code",
+            level: "level1",
+            library: "vect2"
+          },
+          {
+            title: "vect2::operator++(int)",
+            question: "Écris le post-incrément de vect2.",
+            answer: `vect2\tvect2::operator++(int)
+{
+\tvect2\told = *this;
+\t_x++;
+\t_y++;
+\treturn old;
+}`,
+            type: "code",
+            level: "level1",
+            library: "vect2"
+          },
+          {
+            title: "vect2 cloze operator+=",
+            question: "Complète la fonction.",
+            answer: `vect2\t&vect2::operator+=(const vect2 &other)
+{
+\t*this = *this + other;
+\treturn *this;
+}`,
+            type: "cloze",
+            level: "level1",
+            library: "vect2"
+          }
+        ]
+      },
+
+      "bigint-level1": {
+        name: "Bigint - level1",
+        cards: [
+          {
+            title: "Bigint default constructor",
+            question: "Écris le constructeur par défaut de Bigint.",
+            answer: `Bigint::Bigint() : max_value("0")
+{}`,
+            type: "code",
+            level: "level1",
+            library: "bigint"
+          },
+          {
+            title: "Bigint(unsigned int)",
+            question: "Écris le constructeur Bigint(unsigned int nb).",
+            answer: `Bigint::Bigint(unsigned int nb)
+{
+\tstd::ostringstream buffer;
+\tbuffer << nb;
+\tmax_value = buffer.str();
+}`,
+            type: "code",
+            level: "level1",
+            library: "bigint"
+          },
+          {
+            title: "Bigint::trim()",
+            question: "Écris la fonction trim() de Bigint.",
+            answer: `void Bigint::trim()
+{
+\tsize_t pos = max_value.find_first_not_of("0");
+
+\tif (pos == std::string::npos)
+\t\tmax_value = "0";
+\telse
+\t\tmax_value = max_value.substr(pos);
+}`,
+            type: "code",
+            level: "level1",
+            library: "bigint"
+          },
+          {
+            title: "Bigint::check_digit()",
+            question: "Écris la fonction check_digit() de Bigint.",
+            answer: `void Bigint::check_digit()
+{
+\tif (max_value.empty())
+\t\tmax_value = "0";
+\tsize_t i = 0;
+\twhile (i < max_value.size())
+\t{
+\t\tif (!std::isdigit(static_cast<unsigned char>(max_value[i])))
+\t\t{
+\t\t\tmax_value = "0";
+\t\t\treturn;
+\t\t}
+\t\ti++;
+\t}
+}`,
+            type: "code",
+            level: "level1",
+            library: "bigint"
+          },
+          {
+            title: "Bigint::operator=",
+            question: "Écris l'opérateur = de Bigint.",
+            answer: `Bigint &Bigint::operator=(const Bigint &other)
+{
+\tif (this != &other)
+\t\tmax_value = other.max_value;
+\treturn *this;
+}`,
+            type: "code",
+            level: "level1",
+            library: "bigint"
+          },
+          {
+            title: "operator==(Bigint, Bigint)",
+            question: "Écris l'opérateur == pour Bigint.",
+            answer: `bool operator==(const Bigint &str1, const Bigint &str2)
+{
+\tif(str1.get_value() == str2.get_value())
+\t\treturn true;
+\treturn false;
+}`,
+            type: "code",
+            level: "level1",
+            library: "bigint"
+          },
+          {
+            title: "compare_str",
+            question: "Écris la fonction compare_str utilisée par les comparaisons de Bigint.",
+            answer: `int compare_str(const std::string &s1, const std::string &s2)
+{
+\tif (s1.size() < s2.size())
+\t\treturn -1;
+\tif (s1.size() > s2.size())
+\t\treturn 1;
+\tif (s1 == s2)
+\t\treturn 0;
+\tif (s1 < s2)
+\t\treturn -1;
+\tif (s1 > s2)
+\t\treturn 1;
+\treturn 0;
+}`,
+            type: "code",
+            level: "level1",
+            library: "bigint"
+          },
+          {
+            title: "Bigint operator+",
+            question: "Écris operator+ pour Bigint.",
+            answer: `Bigint operator+(const Bigint &s1, const Bigint &s2)
+{
+\tconst std::string &v1 = s1.get_value();
+\tconst std::string &v2 = s2.get_value();
+
+\tstd::string resu;
+
+\tint i = (int)v1.size() - 1;
+\tint j = (int)v2.size() - 1;
+\tint carry = 0;
+
+\twhile(i >= 0 || j >= 0 || carry > 0)
+\t{
+\t\tint digit_s1 = 0;
+\t\tif (i >= 0)
+\t\t\tdigit_s1 = v1[i] - '0';
+\t\tint digit_s2 = 0;
+\t\tif (j >= 0)
+\t\t\tdigit_s2 = v2[j] - '0';
+\t\tint sum = digit_s1 + digit_s2 + carry;
+\t\tint out_digit = sum % 10;
+\t\tcarry = sum / 10;
+
+\t\tresu.push_back(char('0' + out_digit));
+\t\ti--;
+\t\tj--;
+\t}
+\tstd::reverse(resu.begin(), resu.end());
+\treturn Bigint(resu);
+}`,
+            type: "code",
+            level: "level1",
+            library: "bigint"
+          },
+          {
+            title: "Bigint operator<<",
+            question: "Écris l'opérateur << (digitshift) pour Bigint avec int.",
+            answer: `Bigint operator<<(const Bigint &nb, int k)
+{
+\tstd::string resu = nb.get_value();
+
+\tif (k <= 0)
+\t\treturn nb;
+\tif (resu == "0")
+\t\treturn nb;
+
+\tresu.append(k, '0');
+
+\treturn Bigint(resu);
+}`,
+            type: "code",
+            level: "level1",
+            library: "bigint"
+          },
+          {
+            title: "Bigint operator>>",
+            question: "Écris l'opérateur >> (digitshift) pour Bigint avec int.",
+            answer: `Bigint operator>>(const Bigint &nb, int k)
+{
+\tstd::string resu = nb.get_value();
+
+\tif (k <= 0)
+\t\treturn nb;
+\t
+\tint size = resu.size();
+\tif (k >= size)
+\t\treturn (Bigint("0"));
+
+\tresu.erase(size - k);
+
+\treturn Bigint(resu);
+}`,
+            type: "code",
+            level: "level1",
+            library: "bigint"
+          },
+          {
+            title: "Bigint::operator++(int)",
+            question: "Écris le post-incrément de Bigint.",
+            answer: `Bigint Bigint::operator++(int)
+{
+\tBigint old = *this;
+\t*this = *this + Bigint(1);
+\treturn old;
+}`,
+            type: "code",
+            level: "level1",
+            library: "bigint"
+          },
+          {
+            title: "Bigint cloze += ",
+            question: "Complète la fonction.",
+            answer: `Bigint &Bigint::operator+=(const Bigint &other)
+{
+\t*this = *this + other;
+\treturn *this;
+}`,
+            type: "cloze",
+            level: "level1",
+            library: "bigint"
+          }
+        ]
+      },
+
+      "containers-level2": {
+        name: "Containers / set - level2",
+        cards: [
+          {
+            title: "array_bag::insert(int x)",
+            question: "Écris array_bag::insert(int x).",
+            answer: `void array_bag::insert(int x)
+{
+\tint *new_data = new int[size_ + 1];
+\tfor (int i = 0; i < size_; i++)
+\t{
+\t\tnew_data[i] = data_[i];
+\t}
+\tnew_data[size_] = x;
+\tdelete[] data_;
+\tdata_ = new_data;
+\tsize_ = size_ + 1;
+}`,
+            type: "code",
+            level: "level2",
+            library: "containers"
+          },
+          {
+            title: "array_bag::clear()",
+            question: "Écris array_bag::clear().",
+            answer: `void array_bag::clear()
+{
+\tif (data_ != NULL)
+\t{
+\t\tdelete[] data_;
+\t}
+\tdata_ = NULL;
+\tsize_ = 0;
+}`,
+            type: "code",
+            level: "level2",
+            library: "containers"
+          },
+          {
+            title: "searchable_array_bag::has",
+            question: "Écris searchable_array_bag::has(int x) const.",
+            answer: `bool searchable_array_bag::has(int x) const
+{
+\tif (this->size_ <= 0)
+\t\treturn false;
+\t
+\tint i = 0;
+\t
+\twhile(i < this->size_)
+\t{
+\t\tif (this->data_[i] == x)
+\t\t\treturn true;
+\t\ti++;
+\t}
+\treturn false;
+}`,
+            type: "code",
+            level: "level2",
+            library: "containers"
+          },
+          {
+            title: "tree_bag::insert(int x)",
+            question: "Écris tree_bag::insert(int x).",
+            answer: `void tree_bag::insert(int x)
+{
+\tif (tree_ == NULL)
+\t{
+\t\ttree_ = new node;
+\t\ttree_->l = NULL;
+\t\ttree_->r = NULL;
+\t\ttree_->value = x;
+\t\treturn;
+\t}
+\tnode *cur = tree_;
+\twhile (true)
+\t{
+\t\tif (x < cur->value)
+\t\t{
+\t\t\tif (cur->l == NULL)
+\t\t\t{
+\t\t\t\tnode *n = new node;
+\t\t\t\tn->l = NULL;
+\t\t\t\tn->r = NULL;
+\t\t\t\tn->value = x;
+\t\t\t\tcur->l = n;
+\t\t\t\treturn;
+\t\t\t}
+\t\t\telse
+\t\t\t{
+\t\t\t\tcur = cur->l;
+\t\t\t}
+\t\t}
+\t\telse
+\t\t{
+\t\t\tif (cur->r == NULL)
+\t\t\t{
+\t\t\t\tnode *n = new node;
+\t\t\t\tn->l = NULL;
+\t\t\t\tn->r = NULL;
+\t\t\t\tn->value = x;
+\t\t\t\tcur->r = n;
+\t\t\t\treturn;
+\t\t\t}
+\t\t\telse
+\t\t\t{
+\t\t\t\tcur = cur->r;
+\t\t\t}
+\t\t}
+\t}
+}`,
+            type: "code",
+            level: "level2",
+            library: "containers"
+          },
+          {
+            title: "searchable_tree_bag::has",
+            question: "Écris searchable_tree_bag::has(int x) const.",
+            answer: `bool searchable_tree_bag::has(int x) const
+{
+\tconst node *cur = this->tree_;
+
+\twhile (cur != 0)
+\t{
+\t\tif (x == cur->value)
+\t\t\treturn true;
+
+\t\tif (x < cur->value)
+\t\t\tcur = cur->l;
+\t\telse
+\t\t\tcur = cur->r;
+\t}
+\treturn false;
+}`,
+            type: "code",
+            level: "level2",
+            library: "containers"
+          },
+          {
+            title: "set::has",
+            question: "Écris set::has(int x) const.",
+            answer: `bool set::has(int x) const
+{
+\tif (this->bag_ == 0)
+\t\treturn false;
+
+\treturn this->bag_->has(x);
+};`,
+            type: "code",
+            level: "level2",
+            library: "containers"
+          },
+          {
+            title: "set::insert(int x)",
+            question: "Écris set::insert(int x).",
+            answer: `void set::insert(int x)
+{
+\tif (this->bag_ == 0)
+\t\treturn;
+
+\tif (!this->bag_->has(x))
+\t\tthis->bag_->insert(x);
+};`,
+            type: "code",
+            level: "level2",
+            library: "containers"
+          },
+          {
+            title: "set::insert(int *array, int n)",
+            question: "Écris la version batch de set::insert.",
+            answer: `void set::insert(int *array, int n)
+{
+\tif (this->bag_ == 0 || n <= 0 || array == 0)
+\t\treturn;
+
+\tint i = 0;
+\twhile (i < n)
+\t{
+\t\tthis->insert(array[i]);
+\t\ti++;
+\t}
+}`,
+            type: "code",
+            level: "level2",
+            library: "containers"
+          },
+          {
+            title: "set cloze clear",
+            question: "Complète la fonction.",
+            answer: `void set::clear()
+{
+\tif (this->bag_ == 0)
+\t\treturn;
+\tthis->bag_->clear();
+}`,
+            type: "cloze",
+            level: "level2",
+            library: "containers"
+          }
+        ]
+      },
+
+      "theory-pack": {
+        name: "Theory pack",
+        cards: [
+          {
+            title: "Bigint - définition",
+            question: "Qu'est-ce qu'un bigint ?",
+            answer: `Un bigint est un objet représentant un entier non signé de précision arbitraire.
+Il permet de stocker des valeurs plus grandes que les types classiques, souvent via une string ou un tableau de chiffres.`,
+            type: "theory",
+            level: "theory",
+            library: "theory"
+          },
+          {
+            title: "Bigint - digitshift",
+            question: "Explique le digitshift demandé par le sujet.",
+            answer: `Le digitshift décale les chiffres en base 10, pas les bits.
+Exemples :
+42 << 3 == 42000
+1337 >> 2 == 13`,
+            type: "theory",
+            level: "theory",
+            library: "theory"
+          },
+          {
+            title: "Bigint - addition",
+            question: "Comment fonctionne l'addition de deux Bigint ?",
+            answer: `On additionne chiffre par chiffre de droite à gauche avec une retenue (carry), puis on inverse la string résultat.`,
+            type: "theory",
+            level: "theory",
+            library: "theory"
+          },
+          {
+            title: "Bigint - comparaison",
+            question: "Comment comparer deux Bigint positifs ?",
+            answer: `On compare d'abord la taille de la string.
+Si les tailles sont égales, on compare lexicographiquement les strings.`,
+            type: "theory",
+            level: "theory",
+            library: "theory"
+          },
+          {
+            title: "Set - comportement",
+            question: "Quel est le rôle principal de set dans ton exo ?",
+            answer: `set agit comme une surcouche au-dessus d'un backend searchable_bag et filtre les doublons avant insertion.`,
+            type: "theory",
+            level: "theory",
+            library: "theory"
+          },
+          {
+            title: "Difference ++a / a++",
+            question: "Quelle différence entre pré-incrément et post-incrément ?",
+            answer: `++a modifie puis renvoie l'objet modifié.
+a++ garde une copie ancienne, modifie l'objet, puis renvoie l'ancienne valeur.`,
+            type: "theory",
+            level: "theory",
+            library: "theory"
+          }
+        ]
+      }
+    };
+
+    let cards = loadCards();
+    let loadedLibraries = loadLoadedLibraries();
+    let currentCard = null;
+    let currentTab = "review";
+
+    function uid() {
+      return Math.random().toString(36).slice(2) + Date.now().toString(36);
+    }
+
+    function loadCards() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveCards() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(cards));
+    }
+
+    function loadLoadedLibraries() {
+      try {
+        return JSON.parse(localStorage.getItem(LOADED_LIBRARIES_KEY)) || [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveLoadedLibraries() {
+      localStorage.setItem(LOADED_LIBRARIES_KEY, JSON.stringify(loadedLibraries));
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      document.getElementById("tab-review").classList.toggle("hidden", tab !== "review");
+      document.getElementById("tab-library").classList.toggle("hidden", tab !== "library");
+
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === tab);
+      });
+    }
+
+    function escapeHtml(text) {
+      return String(text)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function normalizeText(text) {
+      return String(text).replace(/\r\n/g, "\n").trim();
+    }
+
+    function makeCloze(text) {
+      const lines = String(text).split("\n");
+      return lines.map((line, idx) => {
+        if (!line.trim()) return line;
+        if (idx % 2 !== 0) return line;
+        return line.replace(/[A-Za-z_][A-Za-z0-9_]*/g, (match, offset) => {
+          return offset === 0 ? "_____" : match;
+        });
+      }).join("\n");
+    }
+
+    function builtCard(card, sourceName) {
+      return {
+        id: uid(),
+        source: "builtin",
+        builtFrom: sourceName,
+        title: card.title,
+        question: card.question,
+        answer: card.answer,
+        type: card.type,
+        level: card.level,
+        library: card.library,
+        createdAt: new Date().toISOString()
+      };
+    }
+
+    function populateLibrarySelector() {
+      const select = document.getElementById("librarySelect");
+      select.innerHTML = "";
+      Object.keys(BUILTIN_LIBRARIES).forEach(key => {
+        const opt = document.createElement("option");
+        opt.value = key;
+        opt.textContent = BUILTIN_LIBRARIES[key].name;
+        select.appendChild(opt);
+      });
+    }
+
+    function refreshFilterLibraries() {
+      const select = document.getElementById("filterLibrary");
+      const current = select.value;
+      const values = Array.from(new Set(cards.map(c => c.library))).sort();
+
+      select.innerHTML = `<option value="all">Toutes</option>`;
+      values.forEach(v => {
+        const opt = document.createElement("option");
+        opt.value = v;
+        opt.textContent = v;
+        select.appendChild(opt);
+      });
+
+      if (values.includes(current)) {
+        select.value = current;
+      } else {
+        select.value = "all";
+      }
+    }
+
+    function loadSelectedLibrary() {
+      const key = document.getElementById("librarySelect").value;
+      loadBuiltinLibrary(key);
+    }
+
+    function loadBuiltinLibrary(key) {
+      if (loadedLibraries.includes(key)) {
+        alert("Cette bibliothèque a déjà été chargée.");
+        return;
+      }
+
+      const lib = BUILTIN_LIBRARIES[key];
+      if (!lib) return;
+
+      const newCards = lib.cards.map(card => builtCard(card, key));
+      cards = [...newCards, ...cards];
+      loadedLibraries.push(key);
+
+      saveCards();
+      saveLoadedLibraries();
+      renderAll();
+    }
+
+    function loadAllBuiltins() {
+      Object.keys(BUILTIN_LIBRARIES).forEach(key => {
+        if (!loadedLibraries.includes(key)) {
+          const lib = BUILTIN_LIBRARIES[key];
+          const newCards = lib.cards.map(card => builtCard(card, key));
+          cards = [...newCards, ...cards];
+          loadedLibraries.push(key);
+        }
+      });
+
+      saveCards();
+      saveLoadedLibraries();
+      renderAll();
+    }
+
+    function addCustomCard() {
+      const title = document.getElementById("newTitle").value.trim();
+      const question = document.getElementById("newQuestion").value.trim();
+      const answer = document.getElementById("newAnswer").value;
+      const type = document.getElementById("newType").value;
+      const level = document.getElementById("newLevel").value;
+      const library = document.getElementById("newLibrary").value.trim() || "custom";
+
+      if (!title || !question || !answer.trim()) {
+        alert("Remplis le titre, la question et la réponse.");
+        return;
+      }
+
+      cards.unshift({
+        id: uid(),
+        source: "custom",
+        builtFrom: null,
+        title,
+        question,
+        answer,
+        type,
+        level,
+        library,
+        createdAt: new Date().toISOString()
+      });
+
+      saveCards();
+
+      document.getElementById("newTitle").value = "";
+      document.getElementById("newQuestion").value = "";
+      document.getElementById("newAnswer").value = "";
+      document.getElementById("newLibrary").value = "";
+
+      renderAll();
+      switchTab("library");
+    }
+
+    function getFilteredCards() {
+      const search = document.getElementById("searchInput").value.toLowerCase().trim();
+      const filterLibrary = document.getElementById("filterLibrary").value;
+      const filterType = document.getElementById("filterType").value;
+      const filterLevel = document.getElementById("filterLevel").value;
+
+      return cards.filter(card => {
+        const hay = [
+          card.title,
+          card.question,
+          card.answer,
+          card.library,
+          card.level,
+          card.type
+        ].join(" ").toLowerCase();
+
+        if (search && !hay.includes(search)) return false;
+        if (filterLibrary !== "all" && card.library !== filterLibrary) return false;
+        if (filterType !== "all" && card.type !== filterType) return false;
+        if (filterLevel !== "all" && card.level !== filterLevel) return false;
+        return true;
+      });
+    }
+
+    function renderStats() {
+      const stats = document.getElementById("stats");
+      const total = cards.length;
+      const code = cards.filter(c => c.type === "code").length;
+      const cloze = cards.filter(c => c.type === "cloze").length;
+      const theory = cards.filter(c => c.type === "theory").length;
+
+      stats.innerHTML = `
+        <span class="badge">Total: ${total}</span>
+        <span class="badge">Code: ${code}</span>
+        <span class="badge">Cloze: ${cloze}</span>
+        <span class="badge">Theory: ${theory}</span>
+        <span class="badge">Bibliothèques chargées: ${loadedLibraries.length}</span>
+      `;
+    }
+
+    function renderLibrary() {
+      const list = document.getElementById("cardsList");
+      const filtered = getFilteredCards();
+
+      if (filtered.length === 0) {
+        list.innerHTML = `<div class="card"><p class="muted">Aucune carte trouvée.</p></div>`;
+        return;
+      }
+
+      list.innerHTML = filtered.map(card => {
+        const shownQuestion = card.type === "cloze"
+          ? `<pre>${escapeHtml(makeCloze(card.answer))}</pre>`
+          : `<div>${escapeHtml(card.question).replace(/\n/g, "<br>")}</div>`;
+
+        const answerBlock = card.type === "theory"
+          ? `<div>${escapeHtml(card.answer).replace(/\n/g, "<br>")}</div>`
+          : `<pre>${escapeHtml(card.answer)}</pre>`;
+
+        return `
+          <div class="card">
+            <div class="meta">
+              <span>${escapeHtml(card.library)}</span>
+              <span>${escapeHtml(card.level)}</span>
+              <span>${escapeHtml(card.type)}</span>
+              <span>${escapeHtml(card.source)}</span>
+            </div>
+
+            <h3>${escapeHtml(card.title)}</h3>
+
+            <strong>Question</strong>
+            ${shownQuestion}
+
+            <div style="margin-top: 10px;">
+              <strong>Réponse</strong>
+              ${answerBlock}
+            </div>
+
+            <div class="row" style="margin-top: 10px;">
+              <button class="ghost" onclick="reviewSpecificCard('${card.id}')">Réviser cette carte</button>
+              <button class="danger" onclick="deleteCard('${card.id}')">Supprimer</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function deleteCard(id) {
+      cards = cards.filter(card => card.id !== id);
+      saveCards();
+      if (currentCard && currentCard.id === id) {
+        currentCard = null;
+      }
+      renderAll();
+    }
+
+    function reviewSpecificCard(id) {
+      const found = cards.find(card => card.id === id);
+      if (!found) return;
+      currentCard = found;
+      showReviewCard();
+      switchTab("review");
+    }
+
+    function pickRandomCard() {
+      const filtered = getFilteredCards();
+      if (filtered.length === 0) {
+        alert("Aucune carte disponible avec les filtres actuels.");
+        return;
+      }
+      const index = Math.floor(Math.random() * filtered.length);
+      currentCard = filtered[index];
+      showReviewCard();
+    }
+
+    function nextReviewCard() {
+      pickRandomCard();
+    }
+
+    function showReviewCard() {
+      if (!currentCard) return;
+
+      document.getElementById("reviewEmpty").classList.add("hidden");
+      document.getElementById("reviewCard").classList.remove("hidden");
+      document.getElementById("answerZone").classList.add("hidden");
+      document.getElementById("userAnswer").value = "";
+
+      document.getElementById("reviewTitle").textContent = currentCard.title;
+      document.getElementById("reviewMeta").innerHTML = `
+        <span>${escapeHtml(currentCard.library)}</span>
+        <span>${escapeHtml(currentCard.level)}</span>
+        <span>${escapeHtml(currentCard.type)}</span>
+      `;
+
+      let questionHtml = "";
+      if (currentCard.type === "cloze") {
+        questionHtml = `<pre>${escapeHtml(makeCloze(currentCard.answer))}</pre>`;
+      } else {
+        questionHtml = `<div>${escapeHtml(currentCard.question).replace(/\n/g, "<br>")}</div>`;
+      }
+
+      document.getElementById("reviewQuestion").innerHTML = questionHtml;
+      document.getElementById("reviewAnswer").textContent = currentCard.answer;
+      document.getElementById("comparison").textContent = "";
+    }
+
+    function toggleAnswer() {
+      if (!currentCard) {
+        alert("Choisis d'abord une carte.");
+        return;
+      }
+
+      const zone = document.getElementById("answerZone");
+      const opening = zone.classList.contains("hidden");
+      zone.classList.toggle("hidden");
+
+      if (opening) {
+        const expected = normalizeText(currentCard.answer);
+        const actual = normalizeText(document.getElementById("userAnswer").value);
+
+        let message = "";
+        if (!actual) {
+          message = "Tu n'as pas encore écrit de réponse.";
+        } else if (actual === expected) {
+          message = "Bonne nouvelle : ta réponse correspond exactement.";
+        } else {
+          message = "Ta réponse est différente de la réponse attendue.";
+        }
+
+        document.getElementById("comparison").textContent = message;
+      }
+    }
+
+    function renderAll() {
+      refreshFilterLibraries();
+      renderStats();
+      renderLibrary();
+    }
+
+    function init() {
+      populateLibrarySelector();
+      renderAll();
+    }
+
+    init();
+  </script>
+</body>
+</html>
