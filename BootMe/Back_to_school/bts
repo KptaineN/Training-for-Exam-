@@ -1,0 +1,78 @@
+#!/usr/bin/env bash
+
+#1. Ouvre une connexion avec le serveur Root-Me.
+#2. Lit le texte reçu caractère par caractère.
+#3. Affiche ce texte dans le terminal.
+#4. Récupère tous les nombres rencontrés.
+#5. Ignore le premier nombre trouvé, car c’est “2 seconds”.
+#6. Garde les deux nombres utiles du calcul.
+#7. Lance ./calc n1 n2.
+#8. Récupère le résultat.
+#9. Envoie le résultat au serveur.
+#10. Affiche la réponse finale du serveur.
+
+
+HOST="challenge01.root-me.org"
+PORT="52002"
+
+#lance une commande en arrière-plan, mais avec deux tuyaux connectés à ton script.
+coproc SERVER { nc "$HOST" "$PORT"; }
+#crée un processus nc nommé SERVER. Bash donne ensuite deux descripteurs : SERVER[0] et SERVER[1]
+#SERVER[0] sert à lire ce que le serveur envoie et SERVER[1] sert à écrire vers le serveur.
+
+#tableau pour contenir les nombres trouvés dans le texte.
+nums=()
+#sert à construire un nombre caractère par caractère.
+current=""
+#quand il tombe sur un espace ou une lettre, il comprend que le nombre est terminé.
+
+
+#IFS signifie Internal Field Separator.
+# Par défaut, Bash peut couper les entrées sur les espaces, tabulations, retours à la ligne.
+# IFS= ici est pour empêcher Bash de modifier ou découper ce qui est lu caractère par caractère.
+# L’option '-r' empêche Bash d’interpréter les backslashes \. Bonne habitude
+#'-n 1' veut dire : lis exactement 1 caractère
+# 'c' C’est la variable qui reçoit le caractère lu. À chaque iteration, c contient un seul caractère.
+#<&"${SERVER[0]}" indique que read doit lire depuis la sortie du serveur. Donc depuis nc
+
+# lit la sortie du serveur un caractère à la fois..
+while IFS= read -r -n 1 c <&"${SERVER[0]}"; do #Tant que read arrive à lire quelque chose, on continue la boucle.
+	printf "%s" "$c" >&2 #Cette ligne affiche chaque caractère reçu dans ton terminal.
+							#mais l'envoie vers ''>&2' c’est-à-dire stderr (sortie d’erreur / debug)
+	#Cette condition teste si le caractère lu est un chiffre entre 0 et 9.
+	if [[ "$c" =~ [0-9] ]]; then #Si c’est un chiffre
+		current+="$c" #ajoutes ce chiffre à current.
+	else #Quand le caractère n’est pas un chiffre
+		if [[ -n "$current" ]]; then # '-n' veut dire : la chaîne n’est pas vide
+			nums+=("$current") #ajoutes le nombre trouvé dans le tableau nums.
+			current=""		# réinitialises current pour pouvoir lire le nombre suivant.
+			#évite d’ajouter un faux nombre quand tu lis des lettres ou des espaces.
+			if [[ ${#nums[@]} -eq 3 ]]; then #${#nums[@]} donne le nombre d’éléments dans le tableau.
+				break
+			fi
+		fi
+	fi
+done
+
+useless="${nums[0]}"
+n1="${nums[1]}"
+n2="${nums[2]}"
+
+answer=$(./calc "$n1" "$n2")
+#Cette ligne lance ton programme C :./calc 457 2367 et récupère sa sortie dans la variable answer.
+echo "" >&2
+echo "useless=$useless n1=$n1 n2=$n2" >&2
+echo "Réponse envoyée: $answer" >&2
+
+# envoie la réponse au serveur.
+echo "$answer" >&"${SERVER[1]}"
+
+cat <&"${SERVER[0]}"
+
+
+#https://medium.com/@linuxrootroom/understanding-ifs-in-bash-scripting-3c67a39661e9
+#https://www.ibm.com/docs/en/i/7.5.0?topic=is-ifs-read-ifs-read-binary-ifs-read-utf8-table-functions
+#https://www.cyberciti.biz/faq/unix-linux-bash-while-read-function-define-ifs-delimiter/
+#https://www.geeksforgeeks.org/linux-unix/coproc-command-in-linux-with-examples/
+#https://www.gnu.org/software/bash/manual/html_node/Coprocesses.html
+#https://www.linuxjournal.com/content/bash-co-processes

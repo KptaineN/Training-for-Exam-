@@ -1,0 +1,6 @@
+Trouvez un moyen de faire une redirection vers un domaine autre que ceux proposés sur la page web. -> http://challenge01.root-me.org/web-serveur/ch52/
+
+?url=
+"redirection"
+&h=
+"hash" -> trouver grace echo -v "$url" | md5sum
