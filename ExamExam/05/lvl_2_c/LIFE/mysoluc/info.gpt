@@ -1,0 +1,479 @@
+1. Ce que demande le sujet
+
+Le programme reçoit :
+
+./a.out hauteur largeur iterations
+
+Puis il lit sur l’entrée standard une suite de touches :
+
+w a s d x
+
+Ces touches servent à dessiner une forme initiale sur une grille.
+
+Ensuite le programme applique les règles du jeu de la vie pendant iterations tours, puis affiche le résultat final.
+
+2. Le but du jeu
+
+Tu as une grille de cellules.
+
+Chaque cellule est soit :
+
+0
+
+= morte
+
+soit :
+
+1
+
+= vivante
+
+À l’affichage :
+
+putchar(tab[y][x] ? '0' : ' ');
+
+Donc :
+
+cellule vivante → '0'
+cellule morte → ' '
+3. Les règles du Game of Life
+
+Pour chaque cellule, on compte ses 8 voisins :
+
+haut gauche   haut   haut droite
+gauche        cellule droite
+bas gauche    bas    bas droite
+
+Ensuite :
+
+Cellule vivante
+
+Elle reste vivante si elle a 2 ou 3 voisins vivants.
+
+tab[y][x] && (n == 2 || n == 3)
+
+Sinon elle meurt.
+
+Cellule morte
+
+Elle devient vivante si elle a exactement 3 voisins vivants.
+
+!tab[y][x] && n == 3
+
+Sinon elle reste morte.
+
+Dans ton code :
+
+ntab[y][x] = (tab[y][x] && (n == 2 || n == 3))
+	|| (!tab[y][x] && n == 3);
+
+Ça résume toutes les règles.
+
+4. Tes structures
+t_game
+typedef struct s_game
+{
+	int	h;
+	int	v;
+	int	iter;
+}	t_game;
+
+Elle contient les paramètres du jeu :
+
+g.h
+
+= hauteur
+
+g.v
+
+= largeur
+
+g.iter
+
+= nombre d’itérations
+
+Petit conseil : v n’est pas très parlant. w ou width serait plus clair.
+
+t_pos
+typedef struct s_pos
+{
+	int x;
+	int y;
+} t_pos;
+
+Elle représente une position dans la grille.
+
+x = colonne
+y = ligne
+
+Donc :
+
+tab[y][x]
+
+pas tab[x][y].
+
+t_cursor
+typedef struct s_cursor
+{
+	t_pos pos;
+	int pen;
+} t_cursor;
+
+Elle représente le curseur de dessin.
+
+c.pos.x
+
+= colonne actuelle
+
+c.pos.y
+
+= ligne actuelle
+
+c.pen
+
+= stylo activé ou désactivé
+
+5. Initialisation du tableau
+fill_tab(g, tab);
+
+Cette fonction met toute la grille à 0.
+
+for (y = 0; y < g.h; y++)
+	for (x = 0; x < g.v; x++)
+		tab[y][x] = 0;
+
+Donc au début, toutes les cellules sont mortes.
+
+6. Lecture avec read
+
+Ta fonction :
+
+read_key(g, tab);
+
+lit les caractères envoyés au programme.
+
+while (read(0, &buff, 1) > 0)
+
+Ici :
+
+0
+
+correspond à STDIN_FILENO.
+
+Donc tu pourrais écrire :
+
+read(STDIN_FILENO, &buff, 1)
+
+C’est pareil, mais plus clair.
+
+7. Comment read récupère l’entrée de echo
+
+Exemple :
+
+echo "xxdss" | ./a.out 5 5 1
+
+Ce qui se passe :
+
+echo "xxdss"
+
+écrit le texte dans sa sortie standard.
+
+Le pipe :
+
+|
+
+connecte la sortie de echo à l’entrée de ton programme.
+
+Donc ton programme reçoit dans stdin :
+
+x x d s s \n
+
+Et read(0, &buff, 1) lit un caractère à la fois.
+
+Premier tour :
+
+buff = 'x'
+
+Deuxième tour :
+
+buff = 'x'
+
+Troisième tour :
+
+buff = 'd'
+
+etc.
+
+Quand il n’y a plus rien à lire, read retourne 0, donc la boucle s’arrête.
+
+8. La logique du curseur
+
+Au départ :
+
+c.pos = (t_pos){0, 0};
+c.pen = 0;
+
+Donc :
+
+position = ligne 0, colonne 0
+stylo = OFF
+
+Ensuite selon la touche :
+
+case 'w': next.y--; break ;
+case 's': next.y++; break ;
+case 'a': next.x--; break ;
+case 'd': next.x++; break ;
+case 'x': c.pen = !c.pen; break ;
+
+Donc :
+
+w → monte
+s → descend
+a → gauche
+d → droite
+x → active/désactive le stylo
+9. Pourquoi next = c.pos
+
+Tu fais :
+
+next = c.pos;
+
+Tu copies la position actuelle dans une position temporaire.
+
+Ensuite tu modifies next.
+
+Exemple :
+
+case 'd': next.x++; break ;
+
+Puis tu vérifies :
+
+if (is_inside(g, next))
+	c.pos = next;
+
+Donc le curseur ne bouge que si la nouvelle position est dans la grille.
+
+Très bonne logique.
+
+10. Pourquoi is_inside
+static int is_inside(t_game g, t_pos p)
+{
+	return (p.x >= 0 && p.x < g.v && p.y >= 0 && p.y < g.h);
+}
+
+Cette fonction vérifie que la position est valide.
+
+Il faut respecter :
+
+0 <= x < largeur
+0 <= y < hauteur
+
+Donc si tu es en haut de la grille et que tu fais w, tu ne sors pas du tableau.
+
+Ça évite les accès invalides comme :
+
+tab[-1][0]
+
+qui provoqueraient un comportement indéfini.
+
+11. Quand est-ce qu’une cellule devient vivante pendant le dessin ?
+
+Dans read_key :
+
+if (c.pen)
+	tab[c.pos.y][c.pos.x] = 1;
+
+Ça veut dire :
+
+si le stylo est OFF → rien ne se dessine
+si le stylo est ON → la case actuelle devient vivante
+
+Exemple :
+
+echo "xdss" | ./a.out 5 5 0
+
+Déroulé :
+
+position départ = (0,0)
+x → pen ON, dessine (0,0)
+d → va à droite, dessine (1,0)
+s → descend, dessine (1,1)
+s → descend, dessine (1,2)
+12. Pourquoi on utilise deux tableaux
+
+Dans main :
+
+char tab[g.h][g.v];
+char ntab[g.h][g.v];
+tab = état actuel
+ntab = état suivant
+
+C’est obligatoire.
+
+Tu ne peux pas modifier tab directement pendant le calcul, sinon tu fausses les voisins des cellules suivantes.
+
+Donc :
+
+tab → je lis l’état actuel
+ntab → j’écris le prochain état
+
+Puis :
+
+tab[y][x] = ntab[y][x];
+13. Comptage des voisins
+
+Ta fonction :
+
+static int voisin(t_game g, char tab[g.h][g.v], int y, int x)
+
+Elle compte combien de voisins vivants entourent la cellule (y, x).
+
+Tu fais :
+
+for (_y = -1; _y <= 1; _y++)
+{
+	for (_x = -1; _x <= 1; _x++)
+
+Donc tu parcours les 9 cases autour :
+
+-1,-1   -1,0   -1,+1
+ 0,-1    0,0    0,+1
++1,-1   +1,0   +1,+1
+
+Mais tu ignores la cellule centrale :
+
+if (_y == 0 && _x == 0)
+	continue ;
+
+Puis tu vérifies que le voisin est dans la grille :
+
+if (y + _y >= 0 && y + _y < g.h && x + _x >= 0 && x + _x < g.v)
+
+Et tu ajoutes sa valeur :
+
+_n += tab[y + _y][x + _x];
+
+Comme les cellules valent 0 ou 1, additionner donne directement le nombre de voisins vivants.
+
+14. Boucle principale de simulation
+for(i = 0; i < g.iter; i++)
+
+Cette boucle répète la simulation g.iter fois.
+
+À chaque tour :
+
+Étape 1 : calculer le prochain tableau
+for (y = 0; y < g.h; y++)
+{
+	for (x = 0; x < g.v; x++)
+	{
+		n = voisin(g, tab, y, x);
+		ntab[y][x] = ...
+	}
+}
+
+Tu parcours toutes les cellules.
+
+Pour chaque cellule :
+
+tu comptes ses voisins
+tu appliques les règles
+tu écris le résultat dans ntab
+Étape 2 : copier ntab dans tab
+for (y = 0; y < g.h; y++)
+	for (x = 0; x < g.v; x++)
+		tab[y][x] = ntab[y][x];
+
+Maintenant tab devient la nouvelle génération.
+
+15. Affichage final
+print_tab(g, tab);
+
+La fonction affiche :
+
+putchar(tab[y][x] ? '0' : ' ');
+
+Donc :
+
+1 devient 0
+0 devient espace
+
+Puis à la fin de chaque ligne :
+
+putchar('\n');
+16. Exemple complet
+
+Commande :
+
+echo "xsss" | ./a.out 5 5 0
+
+Déroulé :
+
+x    → stylo ON, dessine (0,0)
+s    → descend, dessine (0,1)
+s    → descend, dessine (0,2)
+s    → descend, dessine (0,3)
+
+Avec 0 itération, on affiche directement :
+
+0    
+0    
+0    
+0    
+     
+
+Avec une itération du Game of Life, une ligne verticale de 3 cellules devient horizontale.
+
+17. Point important sur ton code
+
+Tu as :
+
+int _y = 0;
+int _x = 0;
+int _n = 0;
+
+Techniquement, les noms qui commencent par _ peuvent être déconseillés en C, car certains sont réservés selon le contexte.
+
+Je te conseille plutôt :
+
+int dy;
+int dx;
+int count;
+
+Donc :
+
+static int	voisin(t_game g, char tab[g.h][g.v], int y, int x)
+{
+	int	dy;
+	int	dx;
+	int	count;
+
+	count = 0;
+	for (dy = -1; dy <= 1; dy++)
+	{
+		for (dx = -1; dx <= 1; dx++)
+		{
+			if (dy == 0 && dx == 0)
+				continue ;
+			if (y + dy >= 0 && y + dy < g.h && x + dx >= 0 && x + dx < g.v)
+				count += tab[y + dy][x + dx];
+		}
+	}
+	return (count);
+}
+18. Résumé mental à connaître par cœur
+
+Ton programme fait ça :
+
+1. Je récupère hauteur, largeur, iterations
+2. Je crée une grille morte
+3. Je lis stdin caractère par caractère
+4. Avec w/a/s/d je déplace un curseur
+5. Avec x j’active/désactive le stylo
+6. Quand le stylo est actif, je rends vivante la case courante
+7. Je simule le Game of Life pendant N générations
+8. J’affiche la grille finale
+19. Phrase parfaite à dire à l’oral
+
+Le programme construit d’abord une grille de cellules mortes. Ensuite il lit l’entrée standard caractère par caractère avec read. Les caractères w, a, s, d déplacent un curseur, et x active ou désactive un stylo. Quand le stylo est actif, la position courante est marquée comme cellule vivante. Une fois le dessin initial terminé, le programme applique les règles du Game of Life pendant le nombre d’itérations donné. Pour éviter de modifier l’état courant pendant le calcul, il écrit la génération suivante dans un second tableau, puis copie ce tableau dans le tableau principal. Enfin, il affiche les cellules vivantes avec 0 et les mortes avec un espace

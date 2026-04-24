@@ -58,7 +58,10 @@ void bigint::check_digits()
     {
         if (!std::isdigit(static_cast<unsigned char>(m_value[i])))
         {
-            m_value = "0";
+            m_value = "0";bigint::bigint(bigint &other)
+{
+    *this = copy;
+}
             return;
         }
         i++;

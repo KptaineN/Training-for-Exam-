@@ -1,0 +1,485 @@
+
+[FR]
+Assignement name: vect2
+Expected files: vect2.cpp, vect2.hpp
+-------------------------------------------------------------------------------------------
+Créez une classe `vect2` représentant un vecteur mathématique de dimension 2 contenant des entiers.
+Elle doit prendre en charge l'addition, la soustraction et la multiplication par un scalaire (par exemple, l'expression `(vect2(2,2) * 2 == vect2(4,4))` est vraie).
+L'opérateur `[]` permet d'accéder aux composantes du vecteur (0 et 1) ; aucune vérification des limites n'est requise.
+Votre fonction doit être affichable avec l'opérateur `<<`, par exemple :
+`std::cout << v << std::endl;`
+et produire le même résultat que :
+`std::cout << "{" << v[0] << ", " << v[1] << "}" << std::endl;`
+Vous trouverez une fonction `main` dans ce répertoire qui doit interagir avec votre classe.
+
+[EN]
+Assignement name: vect2
+Expected files: vect2.cpp, vect2.hpp
+-------------------------------------------------------------------------------------------
+Create a class vect2 representing a mathematical vector of dimension 2 containing ints.
+It must support addition, substraction and multiplication by a scalar (such as the expression (vect2(2,2) * 2 == vect2(4,4)) is true).
+the operator [] can be used to access the component of your vector (with 0 and 1), no bound checking is required.
+Your function must be printable with the << operator such as:
+        std::cout << v << std::endl;
+produce the same output as:
+        std::cout << "{" << v[0] << ", " << v[1] << "}" << std::endl;
+You will find a main in this directory that must work with your class.
+____________________________________________________________________________________________
+#include "vect2.hpp"
+#include <iostream>
+
+int main()
+{
+    vect2 v1; // 0, 0
+    vect2 v2(1, 2); // 1, 2
+    const vect2 v3(v2); // 1, 2
+    vect2 v4 = v2; // 1, 2
+
+    std::cout << "v1: " << v1 << std::endl;
+    std::cout << "v1: " << "{" << v1[0] << ", " << v1[1] << "}" << std::endl;
+    std::cout << "v2: " << v2 << std::endl;
+    std::cout << "v3: " << v3 << std::endl;
+    std::cout << "v4: " << v4 << std::endl;
+    std::cout << v4++ << std::endl; // 2, 3
+    std::cout << ++v4 << std::endl; // 3, 4
+    std::cout << v4-- << std::endl; // 2, 3
+    std::cout << --v4 << std::endl; // 1, 2
+    v2 += v3; // 2, 4
+    v1 -= v2; // -2, -4
+    v2 = v3 + v3 *2; // 3, 6
+    v2 = 3 * v2; // 9, 18
+    v2 += v2 += v3; // 20, 40
+    v1 *= 42; // -84, -168
+    v1 = v1 - v1 +v1;
+    std::cout << "v1: " << v1 << std::endl;
+    std::cout << "v2: " << v2 << std::endl;
+    std::cout << "-v2: " << -v2 << std::endl;
+    std::cout << "v1[1]: " << v1[1] << std::endl;
+    v1[1] = 12;
+    std::cout << "v1[1]: " << v1[1] << std::endl;
+    std::cout << "v3[1]: " << v3[1] << std::endl;
+    std::cout << "v1 == v3: " << (v1 == v3) << std::endl;
+    std::cout << "v1 == v1: " << (v1 == v1) << std::endl;
+    std::cout << "v1 != v3: " << (v1 != v3) << std::endl;
+    std::cout << "v1 != v1: " << (v1 != v1) << std::endl;
+}
+
+#include "vect2.hpp"
+
+vect2::vect2() : m_x(0), m_y(0) {};
+
+vect2::vect2(int x, int y) : m_x(x), m_y(y) {};
+
+vect2::vect2(const vect2 &copy) : m_x(copy.m_x), m_y(copy.m_y) {};
+
+vect2::~vect2() {};
+
+vect2 &vect2::operator=(const vect2 &other)
+{
+    if (this != &other)
+    {
+        m_x = other.m_x;
+        m_y = other.m_y;
+    }
+    return *this;
+}
+
+bool vect2::operator==(const vect2 &other) const
+{
+    if (this->m_x == other.m_x && this->m_y == other.m_y)
+        return true;
+    return false;
+}
+
+bool vect2::operator!=(const vect2 &other) const
+{
+    if (*this == other)
+        return false;
+    return true;
+}
+
+std::ostream &operator<<(std::ostream &os, const vect2 &v)
+{
+    os << "{" << v.m_x << ", " << v.m_y << "}";
+    return os;
+}
+
+int &vect2::operator[](int i)
+{
+    if (i == 0)
+        return m_x;
+    else if (i == 1)
+        return m_y;
+    else
+        throw std::out_of_range("out of bound vect2");
+}
+
+const int &vect2::operator[](int i) const
+{
+    if (i == 0)
+        return m_x;
+    else if (i == 1)
+        return m_y;
+    else
+        throw std::out_of_range("out of bound vect2");
+}
+
+vect2 vect2::operator+(const vect2 &other) const
+{
+    int x = this->m_x + other.m_x;
+    int y = this->m_y + other.m_y;
+
+    return (vect2(x, y));
+}
+
+vect2 vect2::operator-(const vect2 &other) const
+{
+    int x = this->m_x - other.m_x;
+    int y = this->m_y - other.m_y;
+
+    return (vect2(x, y));
+}
+
+vect2 vect2::operator*(const int scalar) const
+{
+    int x = this->m_x * scalar;
+    int y = this->m_y * scalar;
+
+    return vect2(x, y);
+}
+
+vect2 operator*(const int scalar, const vect2 &other)
+{
+    return (other * scalar);
+}
+
+vect2 &vect2::operator+=(const vect2 &other)
+{
+    *this = *this + other;
+    return *this;
+}
+
+vect2 &vect2::operator-=(const vect2 &other)
+{
+    *this = *this - other;
+    return *this;
+}
+
+vect2 &vect2::operator*=(const int scalar)
+{
+    *this = *this * scalar;
+    return *this;
+}
+
+vect2 vect2::operator+() const
+{
+    return *this;
+}
+
+vect2 vect2::operator-() const
+{
+    return vect2(-m_x, -m_y);
+}
+
+vect2 &vect2::operator++()
+{
+    m_x++;
+    m_y++;
+    return *this;
+}
+
+vect2 vect2::operator++(int)
+{
+    vect2 old = *this;
+    m_x++;
+    m_y++;
+    return old;
+}
+
+vect2 &vect2::operator--()
+{
+    m_x--;
+    m_y--;
+
+    return *this;
+}
+
+vect2 vect2::operator--(int)
+{
+    vect2 old = *this;
+    m_x--;
+    m_y--;
+    return old;
+}
+#ifndef VECT2_HPP
+#define VECT2_HPP
+
+#include <iostream>
+
+class vect2
+{
+public:
+    vect2();
+    vect2(int x, int y);
+    vect2(const vect2 &copy);
+    ~vect2();
+
+    vect2 &operator=(const vect2 &other);
+    vect2 &operator+=(const vect2 &other);
+    vect2 &operator-=(const vect2 &other);
+    vect2 &operator*=(const int scalar);
+
+    vect2 operator+() const;
+    vect2 operator-() const;
+
+    vect2 &operator++();
+    vect2 operator++(int);
+
+    vect2 &operator--();
+    vect2 operator--(int);
+
+    bool operator==(const vect2 &other) const;
+    bool operator!=(const vect2 &other) const;
+
+    int &operator[](int i);
+    const int &operator[](int i) const;
+
+    vect2 operator+(const vect2 &other) const;
+    vect2 operator-(const vect2 &other) const;
+    vect2 operator*(const int scaler) const;
+
+    friend std::ostream &operator<<(std::ostream &os, const vect2 &v);
+
+private:
+    int m_x;
+    int m_y;
+};
+
+vect2 operator*(const int scaler, const vect2 &other);
+
+#endif
+
+#ifndef VECT2_HPP
+#define VECT2_HPP
+
+#include <iostream>
+
+class vect2
+{
+	private:
+		int x;
+		int y;
+	public:
+		vect2();
+		vect2(int num1, int num2);
+		vect2(const vect2& source);
+		vect2& operator=(const vect2& source);
+
+		int operator[](int index) const;
+		int& operator[](int index); // NON-COST
+
+		vect2 operator-() const;
+		vect2 operator*(int num) const;
+
+		vect2& operator*=(int num);
+
+		vect2& operator+=(const vect2& obj);
+		vect2& operator-=(const vect2& obj);
+		vect2& operator*=(const vect2& obj);
+
+		vect2 operator+(const vect2& obj) const;
+		vect2 operator-(const vect2& obj) const;
+		vect2 operator*(const vect2& obj) const;
+
+		vect2& operator++();
+		vect2 operator++(int);
+		vect2& operator--();
+		vect2 operator--(int);
+
+		bool operator==(const vect2& obj) const;
+		bool operator!=(const vect2& obj) const;
+
+		~vect2();
+};
+
+vect2 operator*(int num, const vect2& obj);
+
+std::ostream& operator<<(std::ostream& os,const vect2& obj);
+
+#endif
+
+#include "vect2.hpp"
+
+vect2::vect2()
+{
+	this->x = 0;
+	this->y = 0;
+}
+
+vect2::vect2(int num1, int num2)
+{
+	this->x = num1;
+	this->y = num2;
+}
+
+vect2::vect2(const vect2& source)
+{
+	*this = source;
+}
+
+vect2& vect2::operator=(const vect2& source)
+{
+	if(this != &source)
+	{
+		this->x = source.x;
+		this->y = source.y;
+	}
+	return(*this);
+}
+
+int vect2::operator[](int index) const
+{
+	if(index == 0)
+		return(this->x);
+	return(this->y);
+}
+
+int& vect2::operator[](int index)
+{
+	if(index == 0)
+		return(this->x);
+	return(this->y);
+}
+
+vect2 vect2::operator-() const
+{
+	vect2 temp = *this;
+	temp[0] = -temp[0];
+	temp[1] = -temp[1];
+	return(temp);
+}
+
+
+vect2 vect2::operator*(int num) const
+{
+	vect2 temp;
+
+	temp.x = this->x * num;
+	temp.y = this->y * num;
+	return(temp);
+}
+
+vect2& vect2::operator*=(int num)
+{
+	this->x *= num;
+	this->y *= num;
+	return(*this);
+}
+
+vect2& vect2::operator+=(const vect2& obj)
+{
+	this->x += obj.x;
+	this->y += obj.y;
+	return(*this);
+}
+
+vect2& vect2::operator-=(const vect2& obj)
+{
+	this->x -= obj.x;
+	this->y -= obj.y;
+	return(*this);
+}
+
+vect2& vect2::operator*=(const vect2& obj)
+{
+	this->x *= obj.x;
+	this->y *= obj.y;
+	return(*this);
+}
+
+vect2 vect2::operator+(const vect2& obj) const
+{
+	vect2 temp = *this;
+
+	temp.x += obj.x;
+	temp.y += obj.y;
+	return(temp);
+}
+
+vect2 vect2::operator-(const vect2& obj) const
+{
+	vect2 temp = *this;
+	temp.x -= obj.x;
+	temp.y -= obj.y;
+	return(temp);
+}
+
+vect2 vect2::operator*(const vect2& obj) const
+{
+	vect2 temp = *this;
+	temp.x *= obj.x;
+	temp.y *= obj.y;
+	return(temp);
+}
+
+vect2& vect2::operator++()
+{
+	this->x += 1;
+	this->y += 1;
+	return(*this);
+}
+
+vect2 vect2::operator++(int)
+{
+	vect2 temp = *this;
+
+	++(*this);
+	return(temp);
+}
+
+vect2& vect2::operator--()
+{
+	this->x -= 1;
+	this->y -= 1;
+	return(*this);
+}
+
+vect2 vect2::operator--(int)
+{
+	vect2 temp = *this;
+
+	--(*this);
+	return(temp);
+}
+
+bool vect2::operator==(const vect2& obj) const
+{
+	if((this->x == obj.x) && (this->y == obj.y))
+		return(true);
+	return(false);
+}
+
+bool vect2::operator!=(const vect2& obj) const
+{
+	return(!(obj == *this));
+}
+
+vect2::~vect2()
+{
+
+}
+
+
+std::ostream& operator<<(std::ostream& os,const vect2& obj)
+{
+	std::cout << "{" << obj[0] << ", " << obj[1] << "}";
+	return(os);
+}
+
+
+vect2 operator*(int num, const vect2& obj)
+{
+	vect2 temp(obj);
+	temp *= num;
+	return(temp);
+}
