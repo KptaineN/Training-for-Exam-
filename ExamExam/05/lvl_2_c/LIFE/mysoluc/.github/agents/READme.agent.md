@@ -40,8 +40,9 @@ Le README doit être :
 - clair ;
 - propre ;
 - professionnel ;
-- facile à lire ;
-- bien structuré en Markdown ;
+- documenté ;
+- facile à lire mais avec suffisament de contenu ;
+- bien structuré en Markdown sans trop en faire ;
 - adapté au niveau du projet ;
 - sans blabla inutile.
 

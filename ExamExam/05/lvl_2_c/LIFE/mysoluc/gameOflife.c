@@ -101,6 +101,13 @@ static  void    read_key(t_game g, char tab[g.h][g.v])
 
 }
 
+char	life_rule(int alive, int n)
+{
+	if (alive)
+		return (n == 2 || n == 3);
+	return (n == 3);
+}
+
 int	main(int argc, char **argv)
 {
 	t_game	g;
@@ -130,7 +137,7 @@ int	main(int argc, char **argv)
 			for (x = 0; x < g.v; x++)
 			{
 				n = voisin(g, tab, y, x);
-				ntab[y][x] = (tab[y][x] && (n == 2 || n == 3)) || (!tab[y][x] && n == 3);
+				ntab[y][x] = life_rule(tab[y][x], n);
 			}
 		}
 		for (y = 0; y < g.h; y++)

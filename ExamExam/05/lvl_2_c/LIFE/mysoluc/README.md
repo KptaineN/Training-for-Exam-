@@ -117,12 +117,5 @@ Exemple de sequence de dessin :
 - `s` : descend et dessine
 - etc.
 
-## Limites actuelles
 
-- Affichage uniquement de l'etat final (pas d'animation intermediaire).
-- Interaction en flux texte (pas d'interface graphique).
-- Format de sortie minimaliste (ASCII).
 
----
-
-Si tu veux, je peux aussi te faire une version README plus "projet ecole 42" (plus courte, ultra orientee evaluation) ou une version plus complete avec section tests/CI.
